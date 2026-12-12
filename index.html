@@ -3,15 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <!-- Google tag (gtag.js) do Diogo — Analytics do Onde Tá Barato RJ.
-         Código igual ao que o Google mostrou na criação: o contêiner já
-         tá ligado à propriedade do Analytics e dispara a visualização
-         de página ao abrir. Instalado uma única vez, sem mudar o visual. -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=GTM-WWML22C8"></script>
+    <!-- Google Analytics 4 do Diogo — propriedade 'Onde Tá Barato Rj'
+         (ID de métricas G-GGG0PK51DG). O config abaixo dispara o
+         page_view uma única vez ao abrir; não disparar page_view manual
+         em outro lugar, pra não duplicar. -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GGG0PK51DG"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
+      gtag('config', 'G-GGG0PK51DG');
     </script>
     <!-- Meta Pixel do Diogo Benjamin — PageView ao abrir, uma única vez. -->
     <script>
