@@ -786,7 +786,7 @@
       .card.cat-pet{--cat:var(--c-pet)} .card.cat-utilidades{--cat:var(--c-utilidades)}
       @media (max-width:640px){
         .tabbar{padding:5px 0 6px}
-        .citybar{grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:4px}
+        .citybar{grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:4px}
         .city{font-size:.7rem;padding:5px 1px;min-height:2.35rem;line-height:1.15}
         .tabs{gap:4px}
         .tab{font-size:.74rem;padding:5px 2px;min-height:2.5rem;line-height:1.15;border-radius:12px}
@@ -811,7 +811,7 @@
       .partner{align-items:center;padding:8px 14px}
       .install-help{grid-column:1/-1}
       /* Cidades: fileira de 5 iguais, nome em cima e contagem embaixo */
-      .citybar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;
+      .citybar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;
         align-items:stretch;margin-bottom:6px;padding:0}
       .citybar .lbl{display:none}
       .city{height:3rem;min-height:3rem;min-width:0;display:flex;flex-direction:column;
@@ -2227,8 +2227,9 @@
           "Niterói":["nt-sm-coxa","nt-gb-picanha","nt-mundial-original","nt-re-ave","nt-mundial-ave","nt-gb-detergente-ype"],
           "Maricá":["ma-sm-coxa","ma-re-ave","ma-atac-mortadela","ma-atac-itaipava","ma-atac-fiesta","ma-tub-panetone"],
           "Rio de Janeiro":["rj-re-coxa","rj-sm-coxa","rj-gb-antarctica269","rj-ex-panettone","rj-re-det","rj-sams-coxa"],
+          "Itaboraí":["it-sm-coxa","it-coxinha-lar","it-linguica-pernil-seara","it-caixa-antarctica","it-skol-550","it-negresco-90"],
           "Todas":["rj-re-coxa","sm-coxa","nt-gb-picanha","gb-antarctica-caixa","ma-re-ave","rj-re-det"]
-        }[cityFilter];
+        }[cityFilter] || [];
         return ids.map(byId).filter(Boolean);
       }
       // ---------- Histórico de preço: último preço registrado ----------
