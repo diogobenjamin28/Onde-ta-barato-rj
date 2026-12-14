@@ -4358,38 +4358,43 @@
           grad.addColorStop(0, "#177245"); grad.addColorStop(1, "#0d4d2c");
           x.fillStyle = grad; x.fillRect(0, 0, 1080, 1920);
           if (fotoImg){
-            var esc = Math.max(1080 / fotoImg.width, 1050 / fotoImg.height);
+            var esc = Math.max(960 / fotoImg.width, 780 / fotoImg.height);
             var w = fotoImg.width * esc, h = fotoImg.height * esc;
-            x.save(); x.beginPath(); x.rect(60, 430, 960, 1050); x.clip();
-            x.drawImage(fotoImg, (1080 - w) / 2, 430 + (1050 - h) / 2, w, h); x.restore();
-            x.strokeStyle = "#ffd23f"; x.lineWidth = 10; x.strokeRect(60, 430, 960, 1050);
+            x.save(); x.beginPath(); x.rect(60, 360, 960, 780); x.clip();
+            x.drawImage(fotoImg, (1080 - w) / 2, 360 + (780 - h) / 2, w, h); x.restore();
+            x.strokeStyle = "#ffd23f"; x.lineWidth = 10; x.strokeRect(60, 360, 960, 780);
           }
           x.textAlign = "center";
           x.fillStyle = "#ffd23f";
           x.font = "900 92px Archivo, system-ui, sans-serif";
-          x.fillText("ONDE TÁ", 540, 150);
+          x.fillText("ONDE TÁ", 540, 140);
           x.fillStyle = "#ffffff";
-          x.fillText("BARATO RJ", 540, 252);
+          x.fillText("BARATO RJ", 540, 242);
           x.font = "800 44px Archivo, system-ui, sans-serif";
           x.fillStyle = "#b7f0c9";
-          x.fillText("os menores preços dos mercados", 540, 330);
-          var y = fotoImg ? 1620 : 760;
+          x.fillText("os menores preços dos mercados", 540, 316);
+          // Parte de baixo limpa (correção 14/12, pedido do Diogo "deixa só
+          // o preço"): ECONOMIZEI HOJE, preço grande sem cobrir nada,
+          // cidade pequena e link pequeno no rodapé, tudo com respiro.
+          var y = fotoImg ? 1270 : 980;
           x.fillStyle = "#ffffff";
-          x.font = "900 96px Archivo, system-ui, sans-serif";
-          x.fillText("ECONOMIZEI", 540, y);
-          x.fillText("HOJE", 540, y + 110);
+          x.font = "900 88px Archivo, system-ui, sans-serif";
+          x.fillText("ECONOMIZEI HOJE", 540, y);
+          var preco = valor ? fmt(valor) : "R$ —";
+          var tam = 230;
+          x.font = "900 " + tam + "px Archivo, system-ui, sans-serif";
+          while (x.measureText(preco).width > 980 && tam > 90){
+            tam -= 10;
+            x.font = "900 " + tam + "px Archivo, system-ui, sans-serif";
+          }
           x.fillStyle = "#ffd23f";
-          x.font = "900 170px Archivo, system-ui, sans-serif";
-          x.fillText(valor ? fmt(valor) : "R$ —", 540, y + 300);
+          x.fillText(preco, 540, y + 270);
           x.fillStyle = "#ffffff";
-          x.font = "800 54px Archivo, system-ui, sans-serif";
-          x.fillText("em " + md.city.value, 540, y + 390);
-          x.fillStyle = "#ffd23f";
-          x.font = "900 58px Archivo, system-ui, sans-serif";
-          x.fillText("is.gd/ondetabaratorj", 540, 1830);
+          x.font = "800 52px Archivo, system-ui, sans-serif";
+          x.fillText("em " + md.city.value, 540, y + 370);
           x.fillStyle = "#b7f0c9";
-          x.font = "700 40px Archivo, system-ui, sans-serif";
-          x.fillText("é grátis · baixa o app", 540, 1895);
+          x.font = "800 44px Archivo, system-ui, sans-serif";
+          x.fillText("is.gd/ondetabaratorj", 540, 1855);
           cv.toBlob(function(blob){
             if (!blob) return;
             molduraBlob = blob;
