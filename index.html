@@ -1373,7 +1373,27 @@
         .verdict-open,.verdict-open::after,.verdict-sheet{animation:none !important}
         .verdict-open::after{opacity:0}
       }
-    </style>
+    
+      /* ---------- mapa perto de mim (14/12/2026) ---------- */
+      .galera{grid-template-columns:1fr 1fr 1fr}
+      @media (max-width:900px){.galera{grid-template-columns:1fr}}
+      .btn.mapa-btn{background:#0b6e4f;color:#fff;border:1px solid #084d36}
+      .mapa-panel{margin:0 0 18px}
+      .mapa-panel[hidden]{display:none}
+      .mapa-controls{display:grid;grid-template-columns:1fr auto;gap:8px;margin:0 0 10px}
+      @media (max-width:640px){.mapa-controls{grid-template-columns:1fr}}
+      .mapa-controls select{width:100%;font:inherit;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:3rem}
+      .mapa-status{color:var(--muted);line-height:1.5;margin:0 0 12px;font-size:.93rem}
+      .mapa-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      @media (max-width:640px){.mapa-list{grid-template-columns:1fr}}
+      .mapa-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface2);min-width:0}
+      .mapa-card h4{margin:0 0 2px;font-size:1.02rem;font-weight:900;overflow-wrap:anywhere}
+      .mapa-card .where{color:var(--muted);font-size:.88rem;line-height:1.45;margin:0 0 8px;overflow-wrap:anywhere}
+      .mapa-dist{display:inline-block;background:var(--green-bg);color:var(--green);border:1px solid var(--green);border-radius:999px;padding:2px 10px;font-weight:900;font-size:.85rem;margin:0 0 8px}
+      .mapa-best{margin:0 0 10px;line-height:1.45;font-size:.93rem;overflow-wrap:anywhere}
+      .mapa-best strong{color:var(--green)}
+      .mapa-card .btn{width:100%;min-height:2.9rem;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+</style>
   </head>
   <body>
     <header class="hero">
@@ -1549,6 +1569,22 @@
             <p>Gera a moldura pros Stories com quanto você economizou, direto no seu celular. Nada é enviado pra gente.</p>
             <button class="btn moldura-btn" type="button" data-moldura-open="1">📸 Moldura pra Stories</button>
           </div>
+
+          <div class="panel">
+            <h3>🗺️ Perto de mim</h3>
+            <p>Vê os mercados com preço hoje ordenados pela distância de você, com o menor preço de cada um e rota no mapa.</p>
+            <button class="btn mapa-btn" type="button" data-mapa-open="1">🗺️ Perto de mim</button>
+          </div>
+        </div>
+        <div class="panel mapa-panel" id="mapa-panel" hidden>
+          <h3>🗺️ Mercados perto de mim</h3>
+          <p>Distância aproximada até a unidade de referência de cada mercado. Sua localização fica só no seu aparelho, nada é enviado pra gente.</p>
+          <div class="mapa-controls">
+            <select id="mapa-city" aria-label="Cidade do mapa perto de mim"></select>
+            <button class="btn mapa-btn" type="button" id="mapa-locate">📍 Usar minha localização</button>
+          </div>
+          <p class="mapa-status" id="mapa-status" role="status"></p>
+          <div class="mapa-list" id="mapa-list"></div>
         </div>
         <div class="grid" id="promo-grid"></div>
         <h3 style="font-size:1.15rem;font-weight:900;margin:22px 0 4px">Comparador: o mesmo produto em mais de um mercado</h3>
@@ -4394,6 +4430,140 @@
           if (e.key === "Escape"){ ck.backdrop.hidden = true; md.backdrop.hidden = true; }
         });
       })();
+
+      // ---------- Mapa perto de mim (14/12/2026) ----------
+      (function(){
+        var UNITS = {
+          "São Gonçalo|Guanabara":[{u:"Mutondo",a:"Av. Jornalista Roberto Marinho, 221, Mutondo, São Gonçalo",lat:-22.8270,lng:-43.0164}],
+          "São Gonçalo|Atacadão":[{u:"Mutondo",a:"Av. Jornalista Roberto Marinho, Mutondo, São Gonçalo",lat:-22.8244,lng:-43.0070}],
+          "São Gonçalo|Rede Economia":[{u:"Unidade de referência",a:"R. Vicente de Lima Cleto, 1125, São Gonçalo",lat:-22.7995,lng:-43.0283}],
+          "São Gonçalo|Multi Market":[{u:"Camarão",a:"R. Dr. Francisco Portela, 2560, Camarão, São Gonçalo",lat:-22.8276,lng:-43.0610},{u:"Coelho",a:"R. Cap. Juvenal Figueiredo, 21, Coelho, São Gonçalo",lat:-22.8295,lng:-43.0015}],
+          "São Gonçalo|Carrefour":[{u:"Alcântara",a:"Rua Dr. Alfredo Backer, 500, Alcântara, São Gonçalo",lat:-22.8188,lng:-43.0077}],
+          "São Gonçalo|Grand Marché":[{u:"Colubandê",a:"Av. José Mendonça de Campos, 1224, Colubandê, São Gonçalo",lat:-22.8384,lng:-43.0129}],
+          "Niterói|Mundial":[{u:"Santa Rosa",a:"R. Dr. Mario Vianna, 296, Santa Rosa, Niterói",lat:-22.9031,lng:-43.0977}],
+          "Niterói|Guanabara":[{u:"Centro",a:"Rua Marechal Deodoro, 360, Centro, Niterói",lat:-22.8897,lng:-43.1151}],
+          "Niterói|Mercado Extra":[{u:"Centro",a:"Av. Visconde do Rio Branco, 511, Centro, Niterói",lat:-22.8956,lng:-43.1240}],
+          "Niterói|Prezunic":[{u:"Fonseca",a:"Alameda São Boaventura, 1012, Fonseca, Niterói",lat:-22.8816,lng:-43.0847},{u:"Icaraí",a:"R. Ator Paulo Gustavo, 414, Icaraí, Niterói",lat:-22.9106,lng:-43.1069}],
+          "Niterói|Rede Economia":[{u:"Unidade de referência",a:"Alameda São Boaventura, 636, Niterói",lat:-22.8812,lng:-43.0941}],
+          "Niterói|Sam's Club":[{u:"Barreto · só sócio",a:"Rodovia BR-101, Barreto, Niterói",lat:-22.8578,lng:-43.1029}],
+          "Niterói|Hortifruti":[{u:"Icaraí",a:"Rua Ator Paulo Gustavo, 35, Icaraí, Niterói",lat:-22.9035,lng:-43.1141}],
+          "Maricá|Atacadão":[{u:"Flamengo",a:"Rod. Ernani do Amaral Peixoto, km 29, Flamengo, Maricá",lat:-22.9050,lng:-42.8155}],
+          "Maricá|Rede Economia":[{u:"Centro",a:"Rua Abreu Sodré, Centro, Maricá",lat:-22.9148,lng:-42.8190}],
+          "Maricá|Tubarão Atacadão":[{u:"Inoã",a:"Rod. Amaral Peixoto, Inoã, Maricá",lat:-22.9261,lng:-42.9252}],
+          "Maricá|Beef 500 Inoã":[{u:"Inoã",a:"Rod. Amaral Peixoto, 14374, Inoã, Maricá",lat:-22.9092,lng:-42.9355}],
+          "Maricá|Prezunic":[{u:"Centro",a:"Rua Abreu Sodré, 27, Centro, Maricá",lat:-22.9158,lng:-42.8190}],
+          "Itaboraí|Atacadão":[{u:"Manilha",a:"Rua Trinta e Três, Manilha, Itaboraí",lat:-22.7666,lng:-42.9155}],
+          "Itaboraí|Rede Economia":[{u:"Compre Mais · Venda das Pedras",a:"Av. Vinte e Dois de Maio, 4116, Venda das Pedras, Itaboraí",lat:-22.7369,lng:-42.8360}],
+          "Nova Iguaçu|Assaí":[{u:"Centro",a:"Av. Marechal Floriano Peixoto, 1448, Centro, Nova Iguaçu",lat:-22.7615,lng:-43.4450}],
+          "Nova Iguaçu|Atacadão":[{u:"Maria da Luz",a:"Rua Alan Kardec, 464, Maria da Luz, Nova Iguaçu",lat:-22.7588,lng:-43.4316},{u:"Comendador Soares",a:"Rod. Presidente Dutra, km 185, Comendador Soares, Nova Iguaçu",lat:-22.7374,lng:-43.4782}],
+          "Nova Iguaçu|Guanabara":[{u:"Centro",a:"Av. Mal. Floriano Peixoto, 1552, Centro, Nova Iguaçu",lat:-22.7617,lng:-43.4460}],
+          "Nova Iguaçu|Rede Economia":[{u:"Cerâmica",a:"Rua Emília Ferreira Bessa, 216, Cerâmica, Nova Iguaçu",lat:-22.7252,lng:-43.4768}],
+          "Nova Iguaçu|Supermarket":[{u:"Centro",a:"Av. Mal. Floriano Peixoto, 2452, Centro, Nova Iguaçu",lat:-22.7586,lng:-43.4541}],
+          "Nova Iguaçu|Vianense":[{u:"Centro",a:"Rua Dr. Thibau, 80, Centro, Nova Iguaçu",lat:-22.7599,lng:-43.4540}],
+          "Nova Iguaçu|Royal":[{u:"Rancho Novo",a:"Est. Dep. Darcílio Ayres Raunhetti, 150, Rancho Novo, Nova Iguaçu",lat:-22.7451,lng:-43.4392}],
+          "Nova Iguaçu|Mercado Compre Agora":[{u:"Jardim Tropical",a:"Rua Walter Lemos de Azevedo, 548, Jardim Tropical, Nova Iguaçu",lat:-22.7524,lng:-43.4282},{u:"Posse",a:"Estrada D, 452, Posse, Nova Iguaçu",lat:-22.7379,lng:-43.4506}],
+          "Nova Iguaçu|Mercado Extra":[{u:"Centro",a:"Av. Nilo Peçanha, 197, Centro, Nova Iguaçu",lat:-22.7589,lng:-43.4489}],
+          "Rio de Janeiro|Guanabara":[{u:"Tijuca · unidade de referência",a:"Rua Almirante Cochrane, 146, Tijuca, Rio de Janeiro",lat:-22.9207,lng:-43.2280}],
+          "Rio de Janeiro|Mundial":[{u:"Centro · unidade de referência",a:"Rua Riachuelo, 192, Centro, Rio de Janeiro",lat:-22.9146,lng:-43.1873}],
+          "Rio de Janeiro|Prezunic":[{u:"Barra · unidade de referência",a:"Av. das Américas, 13850, Barra da Tijuca, Rio de Janeiro",lat:-23.0067,lng:-43.4392}],
+          "Rio de Janeiro|Atacadão":[{u:"Barra · unidade de referência",a:"Av. Ayrton Senna, 2300, Barra da Tijuca, Rio de Janeiro",lat:-22.9905,lng:-43.3635}],
+          "Rio de Janeiro|Carrefour":[{u:"Barra",a:"Av. das Américas, 5150, Barra da Tijuca, Rio de Janeiro",lat:-22.9973,lng:-43.3625}],
+          "Rio de Janeiro|Sam's Club":[{u:"Barra · só sócio",a:"Av. Ayrton Senna, 2300, Barra da Tijuca, Rio de Janeiro",lat:-22.9903,lng:-43.3633}],
+          "Rio de Janeiro|Hortifruti":[{u:"Tijuca · unidade de referência",a:"Rua Conde de Bonfim, 199, Tijuca, Rio de Janeiro",lat:-22.9248,lng:-43.2282}],
+          "Rio de Janeiro|Rede Economia":[{u:"Unidade de referência",a:"Rua Ana Neri, 39, Rio de Janeiro",lat:-22.8992,lng:-43.2364}],
+          "Rio de Janeiro|Mercado Extra":[{u:"Tijuca · unidade de referência",a:"Rua Conde de Bonfim, 186, Tijuca, Rio de Janeiro",lat:-22.9238,lng:-43.2278}]
+        };
+        var panel = document.getElementById("mapa-panel");
+        var citySel = document.getElementById("mapa-city");
+        var statusEl = document.getElementById("mapa-status");
+        var listEl = document.getElementById("mapa-list");
+        var userPos = null;
+        function esc(t){ return String(t==null?"":t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+        function money(v){ return "R$ " + Number(v).toFixed(2).replace(".", ","); }
+        function haversine(lat1,lng1,lat2,lng2){
+          var R=6371, dLat=(lat2-lat1)*Math.PI/180, dLng=(lng2-lng1)*Math.PI/180;
+          var a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)*Math.sin(dLng/2);
+          return 2*R*Math.asin(Math.sqrt(a));
+        }
+        function marketRows(city){
+          var seen={}, rows=[];
+          PRODUCTS.forEach(function(p){
+            if (city!=="Todas" && p.city!==city) return;
+            var key=p.city+"|"+p.market;
+            if (!seen[key]){ seen[key]={city:p.city, market:p.market, count:0, best:null}; rows.push(seen[key]); }
+            var r=seen[key]; r.count++;
+            if (!r.best || (p.best && !r.best.best) || ((!!p.best)===(!!r.best.best) && p.price<r.best.price)) r.best=p;
+          });
+          rows.forEach(function(r){
+            var units=UNITS[r.city+"|"+r.market]||[];
+            r.unit=null; r.dist=null;
+            units.forEach(function(u){
+              if (!userPos){ if(!r.unit) r.unit=u; return; }
+              var d=haversine(userPos.lat,userPos.lng,u.lat,u.lng);
+              if (r.dist===null || d<r.dist){ r.dist=d; r.unit=u; }
+            });
+            if (!r.unit && units.length) r.unit=units[0];
+          });
+          rows.sort(function(a,b){
+            if (userPos){
+              if (a.dist!==null && b.dist!==null) return a.dist-b.dist;
+              if (a.dist!==null) return -1;
+              if (b.dist!==null) return 1;
+            }
+            return a.city.localeCompare(b.city) || a.market.localeCompare(b.market);
+          });
+          return rows;
+        }
+        function renderMapa(){
+          var city=citySel.value||"Todas";
+          var rows=marketRows(city);
+          listEl.innerHTML=rows.map(function(r){
+            var dist = userPos ? (r.dist!==null
+              ? '<span class="mapa-dist">📍 a aprox. '+r.dist.toFixed(1).replace(".",",")+' km de você</span>'
+              : '<span class="mapa-dist">sem distância confirmada</span>') : '';
+            var where = r.unit ? esc(r.unit.u)+' · '+esc(r.unit.a) : esc(r.city)+' · endereço não confirmado';
+            var q = encodeURIComponent(r.unit ? (r.market+", "+r.unit.a) : (r.market+", "+r.city));
+            var best = r.best ? '<p class="mapa-best">Menor preço hoje: <strong>'+money(r.best.price)+esc(r.best.unit||"")+'</strong> · '+esc(r.best.name)+(r.best.brand?' '+esc(r.best.brand):'')+'<br><small>'+esc(r.best.valid||"")+' · '+r.count+' preço(s) hoje</small></p>' : '';
+            return '<div class="mapa-card"><h4>'+esc(r.market)+'</h4><p class="where">'+esc(r.city)+' · '+where+'</p>'+dist+best+
+              '<a class="btn mapa-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+q+'">🧭 Como chegar</a></div>';
+          }).join("") || '<p class="mapa-status">Nenhum mercado com preço hoje nessa cidade.</p>';
+        }
+        CITIES.forEach(function(c){
+          var o=document.createElement("option"); o.value=c; o.textContent=(c==="Todas"?"Todas as cidades":c); citySel.appendChild(o);
+        });
+        citySel.value = (typeof cityFilter!=="undefined" && CITIES.indexOf(cityFilter)>=0) ? cityFilter : "Todas";
+        citySel.addEventListener("change", renderMapa);
+        document.addEventListener("click", function(e){
+          if (!e.target.closest("[data-mapa-open]")) return;
+          panel.hidden=false;
+          if (typeof cityFilter!=="undefined" && CITIES.indexOf(cityFilter)>=0) citySel.value=cityFilter;
+          statusEl.textContent="Mostrando os mercados com preço hoje. Toque em “Usar minha localização” pra ordenar por distância.";
+          renderMapa();
+          panel.scrollIntoView({behavior:"smooth", block:"start"});
+          if (window.otbTrack) otbTrack('mapa_perto_de_mim', {cidade: citySel.value, acao:'abrir'});
+        });
+        document.getElementById("mapa-locate").addEventListener("click", function(){
+          if (!navigator.geolocation){
+            statusEl.textContent="Seu aparelho não liberou localização aqui. Sem problema: escolha a cidade acima que a lista continua funcionando.";
+            if (window.otbTrack) otbTrack('mapa_perto_de_mim', {cidade: citySel.value, acao:'sem_geolocalizacao'});
+            renderMapa(); return;
+          }
+          statusEl.textContent="Pedindo sua localização… ela fica só no seu aparelho.";
+          navigator.geolocation.getCurrentPosition(function(pos){
+            userPos={lat:pos.coords.latitude, lng:pos.coords.longitude};
+            statusEl.textContent="Pronto! Ordenado do mais perto pro mais longe (distância aproximada, unidade de referência de cada mercado).";
+            if (window.otbTrack) otbTrack('mapa_perto_de_mim', {cidade: citySel.value, acao:'localizado'});
+            renderMapa();
+          }, function(){
+            userPos=null;
+            statusEl.textContent="Localização não liberada. Sem problema: escolha a cidade acima que a lista continua funcionando, sem distância.";
+            if (window.otbTrack) otbTrack('mapa_perto_de_mim', {cidade: citySel.value, acao:'negado'});
+            renderMapa();
+          }, {timeout:10000, maximumAge:300000});
+        });
+        renderMapa();
+      })();
+
 
       renderAll();
     </script>
