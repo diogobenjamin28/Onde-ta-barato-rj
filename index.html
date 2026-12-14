@@ -3952,8 +3952,10 @@
           if (buscaTrackTimer){ clearTimeout(buscaTrackTimer); buscaTrackTimer = null; }
           return;
         }
+        var termos = q.split(/\s+/).filter(Boolean);
         var hits = cityProducts().filter(function(p){
-          return norm(p.name + " " + p.brand + " " + p.market + " " + p.city + " " + (p.zone || "") + " " + p.cat).indexOf(q) !== -1;
+          var texto = norm(p.name + " " + p.brand + " " + p.market + " " + p.city + " " + (p.zone || "") + " " + p.cat);
+          return termos.every(function(t){ return texto.indexOf(t) !== -1; });
         });
         box.hidden = false;
         document.getElementById("search-count").textContent = hits.length
