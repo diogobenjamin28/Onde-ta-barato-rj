@@ -248,6 +248,39 @@
       .panel p{margin:0 0 12px;color:var(--muted);line-height:1.55;font-size:.93rem}
       a.btn.wa{background:var(--green);color:#fff}
 
+
+      /* ---------- check-in da galera + moldura Stories (14/12/2026) ---------- */
+      .galera{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 18px}
+      @media (max-width:640px){.galera{grid-template-columns:1fr}}
+      .galera .panel{margin-top:0}
+      .galera .btn{width:100%;min-height:3.25rem;font-size:1rem;display:inline-flex;align-items:center;justify-content:center}
+      .btn.checkin-btn{background:var(--green-bg);color:var(--green);border:1px solid var(--green)}
+      .btn.moldura-btn{background:#ffd23f;color:#3a2a00;border:1px solid #d9a400}
+      .checkin-backdrop{position:fixed;inset:0;z-index:70;background:rgba(15,10,4,.66);
+        display:flex;align-items:flex-end;justify-content:center}
+      .checkin-backdrop[hidden]{display:none}
+      @media (min-width:641px){.checkin-backdrop{align-items:center;padding:20px}}
+      .checkin-sheet{background:var(--surface);color:var(--ink);width:100%;max-width:560px;max-height:92dvh;overflow:auto;
+        border-radius:20px 20px 0 0;padding:20px;box-shadow:var(--shadow)}
+      @media (min-width:641px){.checkin-sheet{border-radius:20px}}
+      .checkin-sheet h3{margin:0 0 4px;font-size:1.25rem;font-weight:900}
+      .checkin-sheet .sub{color:var(--muted);line-height:1.5;margin:0 0 14px;font-size:.93rem}
+      .checkin-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+      .checkin-field{margin:0 0 14px}
+      .checkin-field label{display:block;font-weight:800;margin:0 0 7px}
+      .checkin-field select,.checkin-field input{width:100%;font:inherit;padding:11px 13px;border-radius:10px;
+        border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:3rem}
+      .yn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      .yn button{appearance:none;font:inherit;font-weight:800;border-radius:10px;border:1px solid var(--line);
+        background:var(--surface2);color:var(--ink);padding:11px;cursor:pointer;min-height:3rem}
+      .yn button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+      .checkin-send{width:100%;min-height:3.5rem;font-size:1.02rem;display:inline-flex;align-items:center;justify-content:center}
+      .moldura-preview{width:100%;max-width:270px;aspect-ratio:9/16;object-fit:cover;border-radius:14px;
+        border:1px solid var(--line);margin:12px auto 0;display:block}
+      .moldura-preview[hidden]{display:none}
+      .moldura-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+      .moldura-actions .btn{display:inline-flex;align-items:center;justify-content:center;text-align:center}
+      .moldura-actions[hidden]{display:none}
       /* ---------- visual de aplicativo: cor por categoria/cidade (12/12/2026) ---------- */
       :root{
         --c-promo:#b45309; --c-carnes:#b3231b; --c-bebidas:#1565c0; --c-limpeza:#0f766e;
@@ -1504,6 +1537,19 @@
             <div class="grid" id="search-grid"></div>
           </div>
         </div>
+
+        <div class="galera" aria-label="Check-in da galera e moldura pra Stories">
+          <div class="panel">
+            <h3>📍 Tô no mercado</h3>
+            <p>Chegou no mercado? Conta pra galera: o preço tá valendo, tem estoque, tá lotado? Vai pelo WhatsApp, rapidinho.</p>
+            <button class="btn checkin-btn" type="button" data-checkin-open="1">📍 Tô no mercado</button>
+          </div>
+          <div class="panel">
+            <h3>📸 Economizei hoje</h3>
+            <p>Gera a moldura pros Stories com quanto você economizou, direto no seu celular. Nada é enviado pra gente.</p>
+            <button class="btn moldura-btn" type="button" data-moldura-open="1">📸 Moldura pra Stories</button>
+          </div>
+        </div>
         <div class="grid" id="promo-grid"></div>
         <h3 style="font-size:1.15rem;font-weight:900;margin:22px 0 4px">Comparador: o mesmo produto em mais de um mercado</h3>
         <p class="lead" style="margin-bottom:14px">O mesmo produto em mais de um mercado, com a diferença em reais.</p>
@@ -1594,6 +1640,12 @@
         <div id="economizometro"></div>
         <div id="cesta-inteligente"></div>
         <div id="lista-body"></div>
+        <div class="panel">
+          <h3>📸 Moldura pra Stories</h3>
+          <p>Mostra sua economia nos Stories: a imagem sai pronta 1080×1920, gerada no seu celular.</p>
+          <button class="btn moldura-btn" type="button" data-moldura-open="1" style="width:100%;min-height:3.25rem">📸 Moldura pra Stories</button>
+        </div>
+
         <div class="panel alerts-panel" id="meus-alertas">
           <h3><span class="bell has-bell" aria-hidden="true"></span> Meus alertas <span class="alerts-count" id="alerts-count">0</span></h3>
           <p>Os alertas que você criou aqui, guardados neste celular. O pedido vai pro WhatsApp <strong>21 99103-7143</strong> pra entrar na lista.</p>
@@ -1741,6 +1793,54 @@
             <button class="btn" id="alert-done-goto" type="button">Ver meus alertas ›</button>
             <button class="btn ghost" id="alert-done-close" type="button">Continuar vendo preços</button>
           </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Check-in da galera "Tô no mercado" (14/12/2026): sem backend;
+         a pessoa responde e envia pelo WhatsApp 21 99103-7143. -->
+    <div class="checkin-backdrop" id="checkin-backdrop" hidden>
+      <div class="checkin-sheet" role="dialog" aria-modal="true" aria-labelledby="checkin-title">
+        <div class="checkin-head">
+          <div><h3 id="checkin-title">📍 Tô no mercado</h3>
+          <p class="sub" id="checkin-sub">Conta pra galera como tá aí. Abre o WhatsApp com a mensagem pronta, é só enviar.</p></div>
+          <button class="alert-close" id="checkin-close" type="button" aria-label="Fechar check-in">×</button>
+        </div>
+        <div class="checkin-field"><label for="checkin-city">Cidade</label><select id="checkin-city"></select></div>
+        <div class="checkin-field"><label for="checkin-market">Mercado</label><select id="checkin-market"></select></div>
+        <div class="checkin-field"><label for="checkin-product">Produto (se tiver um em mente)</label>
+          <input id="checkin-product" type="text" placeholder="Ex.: coxa com sobrecoxa" autocomplete="off" /></div>
+        <div class="checkin-field"><label>O preço do app tá valendo aí?</label>
+          <div class="yn" data-yn="preco"><button type="button" data-val="sim" aria-pressed="false">Sim ✓</button><button type="button" data-val="não" aria-pressed="false">Não ✗</button></div></div>
+        <div class="checkin-field"><label>Tem estoque?</label>
+          <div class="yn" data-yn="estoque"><button type="button" data-val="sim" aria-pressed="false">Tem ✓</button><button type="button" data-val="não" aria-pressed="false">Acabou ✗</button></div></div>
+        <div class="checkin-field"><label>Tá lotado?</label>
+          <div class="yn" data-yn="lotado"><button type="button" data-val="sim" aria-pressed="false">Lotado 😅</button><button type="button" data-val="não" aria-pressed="false">Tranquilo ✓</button></div></div>
+        <button class="btn wa checkin-send" id="checkin-send" type="button">Enviar check-in no WhatsApp</button>
+        <p class="alert-sub">Abre a conversa com o Onde Tá Barato RJ (21 99103-7143), mensagem pronta.</p>
+      </div>
+    </div>
+
+    <!-- Moldura Stories "Economizei hoje" (14/12/2026): imagem 1080x1920
+         gerada no aparelho (canvas). Foto opcional fica só no aparelho. -->
+    <div class="checkin-backdrop" id="moldura-backdrop" hidden>
+      <div class="checkin-sheet" role="dialog" aria-modal="true" aria-labelledby="moldura-title">
+        <div class="checkin-head">
+          <div><h3 id="moldura-title">📸 Economizei hoje</h3>
+          <p class="sub">Sua moldura pros Stories, pronta pra baixar ou compartilhar. Tudo é gerado no seu celular, nada é enviado.</p></div>
+          <button class="alert-close" id="moldura-close" type="button" aria-label="Fechar moldura">×</button>
+        </div>
+        <div class="checkin-field"><label for="moldura-valor">Quanto você economizou? (R$)</label>
+          <input id="moldura-valor" type="text" inputmode="decimal" placeholder="Ex.: 32,74" autocomplete="off" /></div>
+        <div class="checkin-field"><label for="moldura-city">Cidade</label><select id="moldura-city"></select></div>
+        <div class="checkin-field"><label for="moldura-foto">Foto da compra (opcional, fica no seu celular)</label>
+          <input id="moldura-foto" type="file" accept="image/*" /></div>
+        <button class="btn moldura-btn checkin-send" id="moldura-gerar" type="button">Gerar minha moldura</button>
+        <img class="moldura-preview" id="moldura-preview" alt="Prévia da moldura Economizei hoje" hidden />
+        <div class="moldura-actions" id="moldura-actions" hidden>
+          <a class="btn" id="moldura-baixar" href="#" download="economizei-hoje-onde-ta-barato-rj.png">Baixar imagem</a>
+          <button class="btn ghost" id="moldura-compartilhar" type="button">Compartilhar</button>
         </div>
       </div>
     </div>
@@ -2349,6 +2449,7 @@
             (myAlert
               ? '<button class="btn alert-btn is-set small has-bell" type="button" data-alert="' + p.id + '" aria-label="Editar alerta de ' + p.name + ': até ' + fmt(myAlert.target) + '">Alerta até ' + fmt(myAlert.target) + ' ✓</button>'
               : '<button class="btn alert-btn small has-bell" type="button" data-alert="' + p.id + '" aria-label="Me avisa quando ' + p.name + ' baixar">Me avisa</button>') +
+            '<button class="btn ghost small" type="button" data-checkin="' + p.id + '" aria-label="Tô no mercado: contar se o preço de ' + p.name + ' tá valendo no ' + p.market + '">📍 Tô no mercado</button>' +
           '</div></article>';
       }
 
@@ -4109,6 +4210,189 @@
 
         render();
         start();
+      })();
+
+      // ---------- Check-in da galera + Moldura Stories (14/12/2026) ----------
+      (function(){
+        var WA = "5521991037143";
+        var respostas = {preco:"", estoque:"", lotado:""};
+        var ck = {
+          backdrop: document.getElementById("checkin-backdrop"),
+          city: document.getElementById("checkin-city"),
+          market: document.getElementById("checkin-market"),
+          product: document.getElementById("checkin-product"),
+          sub: document.getElementById("checkin-sub")
+        };
+        var md = {
+          backdrop: document.getElementById("moldura-backdrop"),
+          valor: document.getElementById("moldura-valor"),
+          city: document.getElementById("moldura-city"),
+          foto: document.getElementById("moldura-foto"),
+          preview: document.getElementById("moldura-preview"),
+          actions: document.getElementById("moldura-actions"),
+          baixar: document.getElementById("moldura-baixar")
+        };
+        if (!ck.backdrop || !md.backdrop) return;
+        var cidades = CITIES.filter(function(c){ return c !== "Todas"; });
+        function fillCities(sel){
+          sel.innerHTML = cidades.map(function(c){
+            return '<option value="' + escHTML(c) + '">' + escHTML(c) + '</option>';
+          }).join("");
+        }
+        fillCities(ck.city); fillCities(md.city);
+        function fillMarkets(){
+          var nomes = [], vistos = {};
+          MARKETS.forEach(function(m){
+            if (m.city === ck.city.value && !vistos[m.name]){ vistos[m.name]=1; nomes.push(m.name); }
+          });
+          PRODUCTS.forEach(function(pr){
+            if (pr.city === ck.city.value && !vistos[pr.market]){ vistos[pr.market]=1; nomes.push(pr.market); }
+          });
+          nomes.sort();
+          ck.market.innerHTML = nomes.map(function(n){
+            return '<option value="' + escHTML(n) + '">' + escHTML(n) + '</option>';
+          }).join("") + '<option value="Outro mercado">Outro mercado</option>';
+        }
+        ck.city.addEventListener("change", fillMarkets);
+        function openCheckin(p){
+          var cidade = p ? p.city : (cityFilter === "Todas" ? "São Gonçalo" : cityFilter);
+          ck.city.value = cidade; fillMarkets();
+          if (p){
+            ck.market.value = p.market;
+            if (ck.market.value !== p.market) ck.market.value = "Outro mercado";
+            ck.product.value = p.name + " (" + p.brand + ") — " + fmt(p.price) + " " + p.unit;
+            ck.sub.textContent = "Você tá no " + p.market + " de " + p.city + "? Conta pra galera como tá aí.";
+          } else {
+            ck.product.value = "";
+            ck.sub.textContent = "Conta pra galera como tá aí. Abre o WhatsApp com a mensagem pronta, é só enviar.";
+          }
+          respostas = {preco:"", estoque:"", lotado:""};
+          ck.backdrop.querySelectorAll(".yn button").forEach(function(b){ b.setAttribute("aria-pressed","false"); });
+          ck.backdrop.hidden = false;
+        }
+        ck.backdrop.querySelectorAll(".yn").forEach(function(group){
+          group.addEventListener("click", function(e){
+            var b = e.target.closest("button[data-val]"); if (!b) return;
+            respostas[group.getAttribute("data-yn")] = b.getAttribute("data-val");
+            group.querySelectorAll("button").forEach(function(x){
+              x.setAttribute("aria-pressed", x === b ? "true" : "false");
+            });
+          });
+        });
+        document.getElementById("checkin-close").addEventListener("click", function(){ ck.backdrop.hidden = true; });
+        ck.backdrop.addEventListener("click", function(e){ if (e.target === ck.backdrop) ck.backdrop.hidden = true; });
+        document.getElementById("checkin-send").addEventListener("click", function(){
+          var linhas = ["📍 Check-in da galera — Onde Tá Barato RJ",
+            "Mercado: " + ck.market.value + " · " + ck.city.value];
+          if (ck.product.value.trim()) linhas.push("Produto: " + ck.product.value.trim());
+          if (respostas.preco) linhas.push("Preço do app valendo: " + respostas.preco);
+          if (respostas.estoque) linhas.push("Tem estoque: " + respostas.estoque);
+          if (respostas.lotado) linhas.push("Tá lotado: " + respostas.lotado);
+          if (window.otbTrack) otbTrack('checkin_mercado', {cidade: ck.city.value, mercado: ck.market.value});
+          window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(linhas.join("\n")), "_blank", "noopener");
+          ck.backdrop.hidden = true;
+        });
+
+        function parseValor(txt){
+          var v = parseFloat(String(txt || "").replace(/[^\d.,]/g, "").replace(/\.(?=\d{3})/g, "").replace(",", "."));
+          return isFinite(v) && v > 0 ? v : 0;
+        }
+        function openMoldura(){
+          var eco = null;
+          try { eco = computeEconomy(); } catch (e) {}
+          if (eco && eco.saving > 0.005){
+            md.valor.value = eco.saving.toFixed(2).replace(".", ",");
+            if (eco.city) md.city.value = eco.city;
+          } else {
+            md.city.value = cityFilter === "Todas" ? "São Gonçalo" : cityFilter;
+          }
+          md.backdrop.hidden = false;
+        }
+        document.getElementById("moldura-close").addEventListener("click", function(){ md.backdrop.hidden = true; });
+        md.backdrop.addEventListener("click", function(e){ if (e.target === md.backdrop) md.backdrop.hidden = true; });
+
+        var molduraBlob = null;
+        function desenharMoldura(fotoImg){
+          var valor = parseValor(md.valor.value);
+          var cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1920;
+          var x = cv.getContext("2d");
+          var grad = x.createLinearGradient(0, 0, 0, 1920);
+          grad.addColorStop(0, "#177245"); grad.addColorStop(1, "#0d4d2c");
+          x.fillStyle = grad; x.fillRect(0, 0, 1080, 1920);
+          if (fotoImg){
+            var esc = Math.max(1080 / fotoImg.width, 1050 / fotoImg.height);
+            var w = fotoImg.width * esc, h = fotoImg.height * esc;
+            x.save(); x.beginPath(); x.rect(60, 430, 960, 1050); x.clip();
+            x.drawImage(fotoImg, (1080 - w) / 2, 430 + (1050 - h) / 2, w, h); x.restore();
+            x.strokeStyle = "#ffd23f"; x.lineWidth = 10; x.strokeRect(60, 430, 960, 1050);
+          }
+          x.textAlign = "center";
+          x.fillStyle = "#ffd23f";
+          x.font = "900 92px Archivo, system-ui, sans-serif";
+          x.fillText("ONDE TÁ", 540, 150);
+          x.fillStyle = "#ffffff";
+          x.fillText("BARATO RJ", 540, 252);
+          x.font = "800 44px Archivo, system-ui, sans-serif";
+          x.fillStyle = "#b7f0c9";
+          x.fillText("os menores preços dos mercados", 540, 330);
+          var y = fotoImg ? 1620 : 760;
+          x.fillStyle = "#ffffff";
+          x.font = "900 96px Archivo, system-ui, sans-serif";
+          x.fillText("ECONOMIZEI", 540, y);
+          x.fillText("HOJE", 540, y + 110);
+          x.fillStyle = "#ffd23f";
+          x.font = "900 170px Archivo, system-ui, sans-serif";
+          x.fillText(valor ? fmt(valor) : "R$ —", 540, y + 300);
+          x.fillStyle = "#ffffff";
+          x.font = "800 54px Archivo, system-ui, sans-serif";
+          x.fillText("em " + md.city.value, 540, y + 390);
+          x.fillStyle = "#ffd23f";
+          x.font = "900 58px Archivo, system-ui, sans-serif";
+          x.fillText("is.gd/ondetabaratorj", 540, 1830);
+          x.fillStyle = "#b7f0c9";
+          x.font = "700 40px Archivo, system-ui, sans-serif";
+          x.fillText("é grátis · baixa o app", 540, 1895);
+          cv.toBlob(function(blob){
+            if (!blob) return;
+            molduraBlob = blob;
+            var url = URL.createObjectURL(blob);
+            md.preview.src = url; md.preview.hidden = false;
+            md.baixar.href = url; md.actions.hidden = false;
+            if (window.otbTrack) otbTrack('moldura_stories', {cidade: md.city.value, com_foto: fotoImg ? "sim" : "nao"});
+          }, "image/png");
+        }
+        document.getElementById("moldura-gerar").addEventListener("click", function(){
+          var f = md.foto.files && md.foto.files[0];
+          if (!f){ desenharMoldura(null); return; }
+          var img = new Image();
+          img.onload = function(){ desenharMoldura(img); };
+          img.onerror = function(){ desenharMoldura(null); };
+          img.src = URL.createObjectURL(f);
+        });
+        document.getElementById("moldura-compartilhar").addEventListener("click", function(){
+          if (!molduraBlob) return;
+          var file = new File([molduraBlob], "economizei-hoje-onde-ta-barato-rj.png", {type: "image/png"});
+          if (navigator.canShare && navigator.canShare({files: [file]})){
+            navigator.share({files: [file], title: "Economizei hoje — Onde Tá Barato RJ"}).catch(function(){});
+          } else if (navigator.share){
+            navigator.share({title: "Economizei hoje — Onde Tá Barato RJ",
+              text: "Economizei com o Onde Tá Barato RJ! É grátis: is.gd/ondetabaratorj"}).catch(function(){});
+          } else {
+            md.baixar.click();
+          }
+        });
+
+        document.addEventListener("click", function(e){
+          var open = e.target.closest("[data-checkin-open]");
+          if (open){ openCheckin(null); return; }
+          var card = e.target.closest("[data-checkin]");
+          if (card){ openCheckin(byId(card.getAttribute("data-checkin"))); return; }
+          var mo = e.target.closest("[data-moldura-open]");
+          if (mo){ openMoldura(); }
+        });
+        document.addEventListener("keydown", function(e){
+          if (e.key === "Escape"){ ck.backdrop.hidden = true; md.backdrop.hidden = true; }
+        });
       })();
 
       renderAll();
