@@ -89,7 +89,9 @@
       .hero .big .where{flex:1 1 220px;font-size:.92rem;line-height:1.45;color:#f3e9e2}
 
       /* ---------- tabs: topo compacto, uma linha rolável por fileira ---------- */
-      .tabbar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:7px 0 8px;box-shadow:0 6px 16px -12px rgba(20,16,10,.25)}
+      /* 14/12 Diogo: topo NAO fica fixo — cidades+categorias rolam junto com a pagina,
+         senao ocupam metade da tela do celular e travam a movimentacao. */
+      .tabbar{position:relative;background:var(--bg);border-bottom:1px solid var(--line);padding:7px 0 8px}
       .tabbrand{display:flex;align-items:center;gap:7px;margin-bottom:6px;font-weight:900;font-size:.92rem;line-height:1.2;white-space:nowrap;overflow:hidden}
       .tabbrand img{width:26px;height:26px;border-radius:50%;flex:none}
       .tabbrand span{color:var(--muted);font-weight:700;font-size:.78rem;overflow:hidden;text-overflow:ellipsis}
@@ -3189,8 +3191,7 @@
         setTimeout(function(){
           var panel = document.getElementById("meus-alertas");
           if (!panel) return;
-          var bar = document.querySelector(".tabbar");
-          var offset = (bar ? bar.offsetHeight : 0) + 10;
+          var offset = 10; /* topo nao e mais fixo (14/12) */
           window.scrollTo({top: panel.getBoundingClientRect().top + window.scrollY - offset, behavior: "smooth"});
         }, 60);
       }
