@@ -283,6 +283,10 @@
       .moldura-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
       .moldura-actions .btn{display:inline-flex;align-items:center;justify-content:center;text-align:center}
       .moldura-actions[hidden]{display:none}
+      .btn.moldura-apagar-foto{width:100%;min-height:3rem;margin-top:8px;display:inline-flex;
+        align-items:center;justify-content:center;background:#fff1f2;color:#be123c;
+        border:1px solid #fda4af}
+      .btn.moldura-apagar-foto[hidden]{display:none}
       /* ---------- visual de aplicativo: cor por categoria/cidade (12/12/2026) ---------- */
       :root{
         --c-promo:#b45309; --c-carnes:#b3231b; --c-bebidas:#1565c0; --c-limpeza:#0f766e;
@@ -1873,7 +1877,8 @@
           <input id="moldura-valor" type="text" inputmode="decimal" placeholder="Ex.: 32,74" autocomplete="off" /></div>
         <div class="checkin-field"><label for="moldura-city">Cidade</label><select id="moldura-city"></select></div>
         <div class="checkin-field"><label for="moldura-foto">Foto da compra (opcional, fica no seu celular)</label>
-          <input id="moldura-foto" type="file" accept="image/*" /></div>
+          <input id="moldura-foto" type="file" accept="image/*" />
+          <button class="btn moldura-apagar-foto" id="moldura-apagar-foto" type="button" hidden>🗑️ Apagar foto</button></div>
         <button class="btn moldura-btn checkin-send" id="moldura-gerar" type="button">Gerar minha moldura</button>
         <img class="moldura-preview" id="moldura-preview" alt="Prévia da moldura Economizei hoje" hidden />
         <div class="moldura-actions" id="moldura-actions" hidden>
@@ -4266,6 +4271,7 @@
           valor: document.getElementById("moldura-valor"),
           city: document.getElementById("moldura-city"),
           foto: document.getElementById("moldura-foto"),
+          apagarFoto: document.getElementById("moldura-apagar-foto"),
           preview: document.getElementById("moldura-preview"),
           actions: document.getElementById("moldura-actions"),
           baixar: document.getElementById("moldura-baixar")
@@ -4350,7 +4356,9 @@
         md.backdrop.addEventListener("click", function(e){ if (e.target === md.backdrop) md.backdrop.hidden = true; });
 
         var molduraBlob = null;
-        function desenharMoldura(fotoImg){
+        var molduraGeracao = 0;
+        function desenharMoldura(fotoImg, registrar){
+          var geracao = ++molduraGeracao;
           var valor = parseValor(md.valor.value);
           var cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1920;
           var x = cv.getContext("2d");
@@ -4396,20 +4404,37 @@
           x.font = "800 44px Archivo, system-ui, sans-serif";
           x.fillText("is.gd/ondetabaratorj", 540, 1855);
           cv.toBlob(function(blob){
-            if (!blob) return;
+            if (!blob || geracao !== molduraGeracao) return;
             molduraBlob = blob;
             var url = URL.createObjectURL(blob);
             md.preview.src = url; md.preview.hidden = false;
             md.baixar.href = url; md.actions.hidden = false;
-            if (window.otbTrack) otbTrack('moldura_stories', {cidade: md.city.value, com_foto: fotoImg ? "sim" : "nao"});
+            if (registrar !== false && window.otbTrack) otbTrack('moldura_stories', {cidade: md.city.value, com_foto: fotoImg ? "sim" : "nao"});
           }, "image/png");
         }
+        md.foto.addEventListener("change", function(){
+          md.apagarFoto.hidden = !(md.foto.files && md.foto.files.length);
+        });
+        md.apagarFoto.addEventListener("click", function(){
+          molduraGeracao++;
+          md.foto.value = "";
+          md.apagarFoto.hidden = true;
+          if (!md.preview.hidden){
+            molduraBlob = null;
+            md.actions.hidden = true;
+            desenharMoldura(null, false);
+          } else {
+            molduraBlob = null;
+            md.actions.hidden = true;
+          }
+        });
         document.getElementById("moldura-gerar").addEventListener("click", function(){
           var f = md.foto.files && md.foto.files[0];
           if (!f){ desenharMoldura(null); return; }
+          var geracao = ++molduraGeracao;
           var img = new Image();
-          img.onload = function(){ desenharMoldura(img); };
-          img.onerror = function(){ desenharMoldura(null); };
+          img.onload = function(){ if (geracao === molduraGeracao) desenharMoldura(img); };
+          img.onerror = function(){ if (geracao === molduraGeracao) desenharMoldura(null); };
           img.src = URL.createObjectURL(f);
         });
         document.getElementById("moldura-compartilhar").addEventListener("click", function(){
