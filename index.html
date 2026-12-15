@@ -126,6 +126,7 @@
 
       main{padding:18px 0 44px}
       section[hidden]{display:none}
+      #sec-promo > [hidden]{display:none !important}
       h2.sec{font-size:1.45rem;font-weight:900;margin:0 0 4px;letter-spacing:-.01em}
       p.lead{margin:0 0 18px;color:var(--muted);line-height:1.55;max-width:44rem}
 
@@ -874,7 +875,7 @@
       .city{height:3rem;min-height:3rem;min-width:0;display:flex;flex-direction:column;
         align-items:center;justify-content:center;gap:1px;padding:4px 2px;border-radius:14px}
       .city-name{font-size:.84rem;font-weight:900;line-height:1.1;white-space:nowrap;letter-spacing:-.01em}
-      .city-n{font-size:.66rem;font-weight:700;line-height:1.1;opacity:.72;white-space:nowrap}
+      .city-n{font-size:.6rem;font-weight:700;line-height:1.1;opacity:.72;white-space:nowrap}
       /* Abas: grade uniforme (8 no computador, 4 no celular), tudo igual */
       .tabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;
         align-items:stretch;padding:0}
@@ -903,7 +904,7 @@
         .citybar{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:5px}
         .city{height:2.875rem;min-height:2.875rem;border-radius:12px}
         .city-name{font-size:.71rem}
-        .city-n{font-size:.6rem}
+        .city-n{font-size:.54rem}
         .tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
         .tab{height:3.5rem;min-height:3.5rem;border-radius:12px;padding:4px 2px;gap:2px}
         .tab-name{font-size:.74rem}
@@ -1023,7 +1024,7 @@
         bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
         appearance:none;border:2px solid #ffd23f;border-radius:999px;cursor:pointer;
         background:linear-gradient(90deg,#14532d,#177245);color:#fff;font:inherit;font-weight:900;
-        font-size:.95rem;line-height:1.2;padding:12px 20px;min-height:3.25rem;max-width:calc(100vw - 24px);
+        font-size:.9rem;line-height:1.2;padding:10px 16px;min-height:3rem;max-width:min(92vw,430px);opacity:.97;
         box-shadow:0 14px 34px -10px rgba(0,0,0,.55);touch-action:manipulation;-webkit-tap-highlight-color:transparent;
         animation:float-glow 1.3s ease-in-out infinite alternate;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       @keyframes float-glow{
@@ -1031,6 +1032,7 @@
         to{transform:translateX(-50%) scale(1.02);box-shadow:0 14px 34px -10px rgba(0,0,0,.55),0 0 20px 2px rgba(255,210,63,.55)}
       }
       .lista-float[hidden]{display:none}
+      body.has-lista-float{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       .lista-float .fv{color:#ffd23f}
       @media (prefers-reduced-motion: reduce){
         .econ,.econ::before,.econ::after,.econ-lbl::before,.econ-val,.btn.econ-share,
@@ -1419,7 +1421,7 @@
         <p>Carne, laticínios, verduras, biscoitos, bebidas e muito mais: o menor preço de hoje, com marca, mercado e cidade.</p>
         <div class="meta">
           <span class="pill pill-yellow">Hoje · terça, 15/12/2026</span>
-          <span class="pill pill-green">48 mercados com preço · 6 cidades</span>
+          <span class="pill pill-green">48 mercados com preço hoje · 6 cidades</span>
         </div>
         <!-- Carrossel automático do destaque: menor preço do dia, melhores
              promoções, baixar o app e parceiro em destaque, passando sozinho
@@ -2800,8 +2802,8 @@
         var bar = document.getElementById("lista-float");
         if (!bar) return;
         eco = eco || computeEconomy();
-        if (!eco.ids.length || currentTab === "lista"){ bar.hidden = true; return; }
-        bar.hidden = false;
+        if (!eco.ids.length || currentTab === "lista"){ bar.hidden = true; document.body.classList.remove("has-lista-float"); return; }
+        bar.hidden = false; document.body.classList.add("has-lista-float");
         bar.innerHTML = eco.saving > 0.005
           ? 'Economizômetro: <span class="fv">' + fmt(eco.saving) + '</span> · Ver ›'
           : 'Minha lista (' + eco.ids.length + (eco.ids.length === 1 ? ' item' : ' itens') + ') · Ver economia ›';
@@ -3837,7 +3839,7 @@
         bar.innerHTML = '<span class="lbl">Cidade:</span>' + CITIES.map(function(c){
           var n = MARKETS.filter(function(m){ return m.status==="lido" && (c==="Todas" || m.city===c); }).length;
           var short = {"São Gonçalo":"S. Gonçalo","Rio de Janeiro":"Rio","Nova Iguaçu":"Nova Iguaçu"}[c] || c;
-          return '<button class="city" type="button" data-city="' + c + '" aria-pressed="' + (c===cityFilter) + '"><span class="city-name">' + short + '</span><span class="city-n">' + n + ' mercados</span></button>';
+          return '<button class="city" type="button" data-city="' + c + '" aria-pressed="' + (c===cityFilter) + '" aria-label="' + c + ': ' + n + ' mercados com preço hoje"><span class="city-name">' + short + '</span><span class="city-n">' + n + ' com preço hoje</span></button>';
         }).join("");
         bar.scrollLeft = keepX;
         revealInRow(bar, bar.querySelector('[aria-pressed="true"]'));
@@ -3907,6 +3909,7 @@
           otbTrack('troca_cidade', {cidade: novaCidade, origem: 'filtro'});
         cityFilter = novaCidade;
         renderAll(); runSearch();
+        if (window.otbSyncMapaCidade) window.otbSyncMapaCidade(cityFilter);
         scrollToPrices();
       });
 
@@ -3944,6 +3947,22 @@
 
       function norm(s){ return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
       var buscaTrackTimer = null, buscaTrackUltima = "";
+      var buscaMapaEstavaAberto = null;
+      function setSearchMode(active){
+        var sec = document.getElementById("sec-promo");
+        if (!sec) return;
+        var abaixo = sec.querySelectorAll(":scope > .galera, :scope > #mapa-panel, :scope > #promo-grid, :scope > h3, :scope > p.lead:not(#promo-lead), :scope > #compare-box, :scope > #markets-title, :scope > #markets");
+        if (active && buscaMapaEstavaAberto === null){
+          var mp = document.getElementById("mapa-panel");
+          buscaMapaEstavaAberto = mp ? !mp.hidden : false;
+        }
+        abaixo.forEach(function(el){
+          if (active){ el.hidden = true; }
+          else if (el.id === "mapa-panel"){ el.hidden = !buscaMapaEstavaAberto; }
+          else { el.hidden = false; }
+        });
+        if (!active) buscaMapaEstavaAberto = null;
+      }
       function runSearch(){
         var input = document.getElementById("search-input");
         var box = document.getElementById("search-results");
@@ -3953,6 +3972,7 @@
         clear.hidden = !q;
         if (!q){
           box.hidden = true;
+          setSearchMode(false);
           buscaTrackUltima = "";
           if (buscaTrackTimer){ clearTimeout(buscaTrackTimer); buscaTrackTimer = null; }
           return;
@@ -3963,6 +3983,7 @@
           return termos.every(function(t){ return texto.indexOf(t) !== -1; });
         });
         box.hidden = false;
+        setSearchMode(true);
         document.getElementById("search-count").textContent = hits.length
           ? hits.length + (hits.length === 1 ? " produto encontrado" : " produtos encontrados") + " para “" + input.value.trim() + "”, nos encartes de hoje:"
           : "Nenhum produto com “" + input.value.trim() + "” nos encartes lidos hoje. Tenta outra palavra — ex.: frango, linguiça, sabão, panetone.";
@@ -4296,17 +4317,26 @@
         }
         fillCities(ck.city); fillCities(md.city);
         function fillMarkets(){
-          var nomes = [], vistos = {};
-          MARKETS.forEach(function(m){
-            if (m.city === ck.city.value && !vistos[m.name]){ vistos[m.name]=1; nomes.push(m.name); }
-          });
+          var comPreco = [], aguardando = [], vistos = {};
           PRODUCTS.forEach(function(pr){
-            if (pr.city === ck.city.value && !vistos[pr.market]){ vistos[pr.market]=1; nomes.push(pr.market); }
+            if (pr.city === ck.city.value && !vistos[pr.market]){ vistos[pr.market]=1; comPreco.push(pr.market); }
           });
-          nomes.sort();
-          ck.market.innerHTML = nomes.map(function(n){
-            return '<option value="' + escHTML(n) + '">' + escHTML(n) + '</option>';
-          }).join("") + '<option value="Outro mercado">Outro mercado</option>';
+          MARKETS.forEach(function(m){
+            if (m.city === ck.city.value && !vistos[m.name]){
+              vistos[m.name]=1;
+              if (m.status === "lido") comPreco.push(m.name); else aguardando.push(m.name);
+            }
+          });
+          comPreco.sort(function(a,b){ return a.localeCompare(b, "pt-BR"); });
+          aguardando.sort(function(a,b){ return a.localeCompare(b, "pt-BR"); });
+          var opt = function(n, sufixo){
+            return '<option value="' + escHTML(n) + '">' + escHTML(n + sufixo) + '</option>';
+          };
+          ck.market.innerHTML =
+            (comPreco.length ? '<optgroup label="Com preço hoje">' + comPreco.map(function(n){ return opt(n, " · com preço hoje"); }).join("") + '</optgroup>' : '') +
+            (aguardando.length ? '<optgroup label="Aguardando encarte">' + aguardando.map(function(n){ return opt(n, " · aguardando encarte"); }).join("") + '</optgroup>' : '') +
+            '<option value="Outro mercado">Outro mercado</option>';
+          if (comPreco.length) ck.market.value = comPreco[0];
         }
         ck.city.addEventListener("change", fillMarkets);
         function openCheckin(p){
@@ -4566,25 +4596,42 @@
           listEl.innerHTML=rows.map(function(r){
             var dist = userPos ? (r.dist!==null
               ? '<span class="mapa-dist">📍 a aprox. '+r.dist.toFixed(1).replace(".",",")+' km de você</span>'
-              : '<span class="mapa-dist">sem distância confirmada</span>') : '';
-            var where = r.unit ? esc(r.unit.u)+' · '+esc(r.unit.a) : esc(r.city)+' · endereço não confirmado';
-            var q = encodeURIComponent(r.unit ? (r.market+", "+r.unit.a) : (r.market+", "+r.city));
+              : '<span class="mapa-dist">sem endereço/distância confirmados</span>')
+              : (!r.unit ? '<span class="mapa-dist">sem endereço confirmado</span>' : '');
+            var where = r.unit ? esc(r.unit.u)+' · '+esc(r.unit.a) : 'Endereço não confirmado · busca pelo nome no mapa';
+            var q = encodeURIComponent(r.unit ? (r.market+", "+r.unit.a) : (r.market+" "+r.city+" RJ"));
+            var mapsUrl = r.unit
+              ? 'https://www.google.com/maps/dir/?api=1&destination='+q
+              : 'https://www.google.com/maps/search/?api=1&query='+q;
             var best = r.best ? '<p class="mapa-best">Menor preço hoje: <strong>'+money(r.best.price)+esc(r.best.unit||"")+'</strong> · '+esc(r.best.name)+(r.best.brand?' '+esc(r.best.brand):'')+'<br><small>'+esc(r.best.valid||"")+' · '+r.count+' preço(s) hoje</small></p>' : '';
             return '<div class="mapa-card"><h4>'+esc(r.market)+'</h4><p class="where">'+esc(r.city)+' · '+where+'</p>'+dist+best+
-              '<a class="btn mapa-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+q+'">🧭 Como chegar</a></div>';
+              '<a class="btn mapa-btn" target="_blank" rel="noopener" href="'+mapsUrl+'">🧭 Como chegar</a></div>';
           }).join("") || '<p class="mapa-status">Nenhum mercado com preço hoje nessa cidade.</p>';
         }
         CITIES.forEach(function(c){
           var o=document.createElement("option"); o.value=c; o.textContent=(c==="Todas"?"Todas as cidades":c); citySel.appendChild(o);
         });
         citySel.value = (typeof cityFilter!=="undefined" && CITIES.indexOf(cityFilter)>=0) ? cityFilter : "Todas";
-        citySel.addEventListener("change", renderMapa);
+        window.otbSyncMapaCidade = function(cidade){
+          if (CITIES.indexOf(cidade) < 0) return;
+          citySel.value = cidade;
+          statusEl.textContent = cidade === "Todas"
+            ? "Mostrando os mercados com preço hoje nas 6 cidades. Toque em “Usar minha localização” pra ordenar por distância."
+            : "Mostrando os mercados com preço hoje em " + cidade + ". Toque em “Usar minha localização” pra ordenar por distância.";
+          renderMapa();
+        };
+        citySel.addEventListener("change", function(){
+          if (typeof cityFilter !== "undefined" && citySel.value !== cityFilter){
+            cityFilter = citySel.value;
+            if (window.otbTrack) otbTrack('troca_cidade', {cidade: cityFilter, origem: 'mapa'});
+            renderAll(); runSearch();
+          }
+          window.otbSyncMapaCidade(citySel.value);
+        });
         document.addEventListener("click", function(e){
           if (!e.target.closest("[data-mapa-open]")) return;
           panel.hidden=false;
-          if (typeof cityFilter!=="undefined" && CITIES.indexOf(cityFilter)>=0) citySel.value=cityFilter;
-          statusEl.textContent="Mostrando os mercados com preço hoje. Toque em “Usar minha localização” pra ordenar por distância.";
-          renderMapa();
+          window.otbSyncMapaCidade((typeof cityFilter!=="undefined" && CITIES.indexOf(cityFilter)>=0) ? cityFilter : "Todas");
           panel.scrollIntoView({behavior:"smooth", block:"start"});
           if (window.otbTrack) otbTrack('mapa_perto_de_mim', {cidade: citySel.value, acao:'abrir'});
         });
