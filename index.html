@@ -1401,7 +1401,20 @@
       .mapa-best{margin:0 0 10px;line-height:1.45;font-size:.93rem;overflow-wrap:anywhere}
       .mapa-best strong{color:var(--green)}
       .mapa-card .btn{width:100%;min-height:2.9rem;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-</style>
+
+      /* Revisão 18/12: placeholder padrão e botões de mercado iguais */
+      .card .photo.placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+        background:linear-gradient(135deg,#fdf3d7,#e3f2e9);color:#6b6660;text-align:center;padding:6px}
+      .card .photo.placeholder .ph-ico{font-size:1.7rem;line-height:1}
+      .card .photo.placeholder .ph-txt{font-size:.58rem;font-weight:800;line-height:1.15;text-transform:uppercase;letter-spacing:.03em}
+      .mkt{display:flex;flex-direction:column;height:100%}
+      .markets{align-items:stretch}
+      .mkt .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto;padding-top:12px}
+      .mkt .actions .encarte{margin:0;display:flex}
+      .mkt .actions .btn{flex:1;width:100%;min-height:3rem;height:100%;display:inline-flex;align-items:center;justify-content:center;
+        text-align:center;line-height:1.2;padding:8px 10px}
+      @media (max-width:640px){.mkt .actions{grid-template-columns:1fr 1fr}}
+    </style>
   </head>
   <body>
     <header class="hero">
@@ -2342,7 +2355,35 @@
       var cityFilter = "São Gonçalo";
       function inCity(p){ return cityFilter==="Todas" || p.city===cityFilter; }
       function cityProducts(){ return PRODUCTS.filter(inCity); }
-      var lista = {}; // id -> qty (sessão, em memória)
+      // Revisão 18/12: categoria certa e contagem estável (sem duplicar id).
+      (function(){
+        var seen = {}, dedup = [];
+        PRODUCTS.forEach(function(p){
+          if (p.id && seen[p.id]) return;
+          if (p.id) seen[p.id] = 1;
+          if (p.cat === "padaria"){
+            var n = (p.name || "").toLowerCase();
+            if (/leite uht|leite longa vida/.test(n)) p.cat = "laticinios";
+            else if (/açúcar|acucar|aveia|amido de milho|maizena|farinha láctea|farinha lactea/.test(n)) p.cat = "mercearia";
+          }
+          dedup.push(p);
+        });
+        PRODUCTS = dedup;
+      })();
+      var LISTA_STORAGE_KEY = "onde-ta-barato-rj:minha-lista:v1";
+      function loadLista(){
+        try {
+          var raw = window.localStorage.getItem(LISTA_STORAGE_KEY);
+          var parsed = raw ? JSON.parse(raw) : {};
+          var out = {};
+          Object.keys(parsed || {}).forEach(function(id){ if (byId(id)) out[id] = 1; });
+          return out;
+        } catch (e) { return {}; }
+      }
+      function saveLista(){
+        try { window.localStorage.setItem(LISTA_STORAGE_KEY, JSON.stringify(lista)); } catch (e) {}
+      }
+      var lista = {}; // preenchida após byId existir (ver abaixo)
       // Alerta de preço (12/12/2026): id do produto (ou "busca:<termo>") ->
       // {target, phone, name, brand, unit, ...}. Fica guardado neste celular
       // (localStorage): fechar/recarregar a página não apaga; apagar remove
@@ -2422,12 +2463,13 @@
       var ALERT_WA = "5521991037143";
       function fmt(v){ return "R$ " + v.toFixed(2).replace(".", ","); }
       function byId(id){ for (var i=0;i<PRODUCTS.length;i++) if (PRODUCTS[i].id===id) return PRODUCTS[i]; return null; }
+      lista = loadLista();
       function count(cat){ return cityProducts().filter(function(p){return p.cat===cat;}).length; }
       function tabCount(id){
         if (id==="promo") return promoList().length;
         if (["carnes","laticinios","verduras","mercearia","bebidas","padaria","congelados","limpeza","higiene","ceia","pet","utilidades"].indexOf(id) >= 0) return count(id);
         if (id==="boa") return cityProducts().filter(function(p){return p.today;}).length;
-        if (id==="kit") return KIT.length;
+        if (id==="kit") return currentKit().filter(function(k){return k.val!==null;}).length;
         if (id==="lista") return Object.keys(lista).length;
         return 0;
       }
@@ -2494,7 +2536,10 @@
         badges += '<span class="badge cityb">' + p.city + '</span>';
         var inList = !!lista[p.id];
         var myAlert = alertas[p.id];
-        var photo = PHOTOS[p.id] ? '<div class="photo"><img src="' + imgSrc(PHOTOS[p.id]) + '" alt="Foto do produto: ' + p.name + ' (' + p.brand + ')" loading="lazy" decoding="async" fetchpriority="low" width="184" height="184" onerror="this.style.display=&quot;none&quot;" /></div>' : '';
+        var photoSrc = PHOTOS[p.id] ? imgSrc(PHOTOS[p.id]) : "";
+        var photo = photoSrc
+          ? '<div class="photo"><img src="' + photoSrc + '" alt="Foto do produto: ' + p.name + ' (' + p.brand + ')" loading="lazy" decoding="async" fetchpriority="low" width="184" height="184" onerror="this.parentNode.className=&quot;photo placeholder&quot;;this.parentNode.textContent=&quot;🛒 Sem foto no encarte&quot;" /></div>'
+          : '<div class="photo placeholder" aria-hidden="true"><span class="ph-ico">🛒</span><span class="ph-txt">Sem foto no encarte</span></div>';
         return '<article class="card cat-' + p.cat + (p.best ? ' is-best' : '') + '">' +
           '<div class="head">' + photo +
             '<div class="headtxt"><h3>' + p.name + '</h3><div class="brand">' + p.brand + '</div><div class="badges">' + badges + '</div></div>' +
@@ -3437,6 +3482,11 @@
         var els = verdictEls();
         if (verdictGroup){ els.suggest.hidden = true; els.suggest.innerHTML = ""; return; }
         var q = els.product.value.trim();
+        if (!q){
+          els.suggest.hidden = false;
+          els.suggest.innerHTML = '<div class="v-sug-lbl">Digita o produto que você tá vendo na prateleira em ' + escHTML(verdictCity) + ' — ex.: pernil, leite, detergente.</div>';
+          return;
+        }
         var hits = verdictSearch(q);
         els.suggest.hidden = false;
         if (!hits.length){
@@ -3658,6 +3708,9 @@
         verdictReturnFocus = trigger || null;
         verdictCity = cityFilter === "Todas" ? "São Gonçalo" : cityFilter;
         if (verdictGroup && verdictGroup.city !== verdictCity) verdictGroup = null;
+        verdictError("");
+        els.notfound.hidden = true; els.notfound.innerHTML = "";
+        if (!verdictGroup){ els.product.value = ""; els.price.value = ""; }
         renderVerdictCities();
         renderVerdictSelected();
         renderVerdictSuggest();
@@ -3776,6 +3829,34 @@
         }
       }
 
+
+      // Kit Churrasco por cidade selecionada (18/12): SG/Todas usa o kit
+      // conferido de São Gonçalo; outra cidade monta com o menor preço real
+      // daquela cidade, item sem preço fica pendente (nunca inventa).
+      function currentKit(){
+        if (cityFilter === "São Gonçalo" || cityFilter === "Todas") return KIT;
+        var ps = PRODUCTS.filter(function(p){ return p.city === cityFilter; });
+        function cheapest(re, unit){
+          var hits = ps.filter(function(p){
+            return re.test((p.name || "").toLowerCase()) && (!unit || p.unit === unit);
+          }).sort(function(a,b){ return a.price - b.price; });
+          return hits[0] || null;
+        }
+        function item(what, p, mult, star){
+          if (!p) return {what: what, where: "", val: null, pid: null, img: null, star: !!star};
+          return {what: what, star: !!star, pid: p.id,
+            img: PHOTOS[p.id] || null,
+            val: Math.round(p.price * mult * 100) / 100,
+            where: p.market + " — " + fmt(p.price) + p.unit + ", " + p.valid};
+        }
+        return [
+          item("2 kg de alcatra bovina", cheapest(/alcatra(?! suína| suina)/, "/kg"), 2, true),
+          item("1 pacote de linguiça calabresa/toscana", cheapest(/linguiça (calabresa|toscana)/), 1),
+          item("1 kg de coxinha da asa (drumet)", cheapest(/coxinha da asa|drumet/), 1),
+          item("1 kg de pernil suíno", cheapest(/pernil/, "/kg"), 1),
+          item("1 pacote de pão de alho", cheapest(/pão de alho/), 1)
+        ];
+      }
       function renderAll(){
         // promo: 5 com maior destaque — os marcados best + menores preços
         renderGrid(document.getElementById("promo-grid"), promoList());
@@ -3814,14 +3895,23 @@
         renderAlerts();
         renderShareLinks();
 
-        document.getElementById("kit-rows").innerHTML = KIT.filter(function(k){return k.val!==null;}).map(function(k){
+        var kitHoje = currentKit();
+        document.getElementById("kit-rows").innerHTML = kitHoje.filter(function(k){return k.val!==null;}).map(function(k){
           var star = k.star ? ' <span class="badge best">Carne do kit</span>' : '';
           var thumb = k.img ? '<img class="thumb" src="' + imgSrc(k.img) + '" alt="" loading="lazy" decoding="async" width="112" height="112" />' : '';
           var kp = k.pid ? byId(k.pid) : null;
           return '<div class="kit-row">' + thumb + '<div style="flex:1;min-width:180px"><div class="what">' + k.what + star + '</div><div class="where">Onde tá mais barato: ' + k.where + '</div>' + (kp ? trendHTML(kp) : '') + '</div><div><span class="val">' + fmt(k.val) + '</span></div></div>';
         }).join("");
 
-        var pending = KIT.filter(function(k){return k.val===null;});
+        var pending = kitHoje.filter(function(k){return k.val===null;});
+        var kitLead = document.querySelector("#sec-kit .lead");
+        var kitCidade = cityFilter === "Todas" ? "São Gonçalo (referência — escolha uma cidade pra montar o kit dela)" : cityFilter;
+        if (kitLead) kitLead.textContent = "Cada item do kit no mercado onde tá mais barato hoje em " + kitCidade + ".";
+        var kitTotalEl = document.getElementById("kit-total");
+        var kitSoma = kitHoje.reduce(function(s,k){ return s + (k.val || 0); }, 0);
+        if (kitTotalEl) kitTotalEl.textContent = "Total do kit em " + (cityFilter === "Todas" ? "São Gonçalo" : cityFilter) + ": " + fmt(kitSoma);
+        var kitNote = document.querySelector("#sec-kit .kit-total .note");
+        if (kitNote) kitNote.textContent = "Soma dos " + kitHoje.filter(function(k){return k.val!==null;}).length + " itens com preço confirmado em 18/12 em " + (cityFilter === "Todas" ? "São Gonçalo" : cityFilter) + (pending.length ? " · " + pending.length + " item(ns) sem preço nesta cidade, fora da soma." : ".");
         var pendBox = document.getElementById("kit-pending");
         pendBox.hidden = !pending.length;
         document.getElementById("kit-pending-items").innerHTML = pending.map(function(k){
@@ -3876,16 +3966,25 @@
           '<button class="btn ghost" type="button" id="clear-list">Limpar lista</button></div>' +
           '<p class="note">Total pela unidade/kg de cada item marcado. Preços dos encartes lidos hoje, enquanto durarem os estoques.</p>';
         var cl = document.getElementById("clear-list");
-        if (cl) cl.addEventListener("click", function(){ lista = {}; renderAll(); });
+        if (cl) cl.addEventListener("click", function(){ lista = {}; saveLista(); renderAll(); });
       }
 
       var currentTab = "promo";
       function renderTabs(){
         var nav = document.getElementById("tabs");
         var keepX = nav.scrollLeft;
+        var snapshot = cityProducts();
+        var counts = {};
+        TABS.forEach(function(t){
+          if (t.id === "promo") counts[t.id] = promoList().length;
+          else if (t.id === "boa") counts[t.id] = snapshot.filter(function(p){return p.today;}).length;
+          else if (t.id === "kit") counts[t.id] = currentKit().filter(function(k){return k.val!==null;}).length;
+          else if (t.id === "lista") counts[t.id] = Object.keys(lista).length;
+          else counts[t.id] = snapshot.filter(function(p){return p.cat===t.id;}).length;
+        });
         nav.innerHTML = TABS.map(function(t){
           return '<button class="tab" type="button" role="tab" data-tab="' + t.id + '" aria-selected="' + (t.id===currentTab) + '">' +
-            '<span class="tab-name">' + t.label + '</span><span class="n">' + tabCount(t.id) + '</span></button>';
+            '<span class="tab-name">' + t.label + '</span><span class="n">' + counts[t.id] + '</span></button>';
         }).join("");
         nav.scrollLeft = keepX;
         revealInRow(nav, nav.querySelector('[aria-selected="true"]'));
@@ -3932,9 +4031,9 @@
           showTab("lista"); return;
         }
         var add = e.target.closest("[data-add]");
-        if (add){ lista[add.getAttribute("data-add")] = 1; renderAll(); runSearch(); return; }
+        if (add){ lista[add.getAttribute("data-add")] = 1; saveLista(); renderAll(); runSearch(); return; }
         var rem = e.target.closest("[data-remove]");
-        if (rem){ delete lista[rem.getAttribute("data-remove")]; renderAll(); return; }
+        if (rem){ delete lista[rem.getAttribute("data-remove")]; saveLista(); renderAll(); return; }
         var al = e.target.closest("[data-alert]");
         if (al){
           var prod = byId(al.getAttribute("data-alert"));
@@ -4031,7 +4130,7 @@
       });
 
       document.getElementById("kit-add").addEventListener("click", function(){
-        KIT.forEach(function(k){ if (k.pid) lista[k.pid] = 1; });
+        currentKit().forEach(function(k){ if (k.pid) lista[k.pid] = 1; }); saveLista();
         renderAll(); showTab("lista");
       });
 
@@ -4542,6 +4641,8 @@
           "Maricá|Princesa":[{u:"Centro · Abreu Sodré",a:"Rua Abreu Sodré, s/nº, Centro, Maricá",lat:-22.9148,lng:-42.8190},{u:"Centro · Praça Macedo Soares",a:"Praça Conselheiro Macedo Soares, 102, Centro, Maricá",lat:-22.9167,lng:-42.8175}],
           "Itaboraí|Atacadão":[{u:"Manilha",a:"Rua Trinta e Três, Manilha, Itaboraí",lat:-22.7666,lng:-42.9155}],
           "Itaboraí|Rede Economia":[{u:"Compre Mais · Venda das Pedras",a:"Av. Vinte e Dois de Maio, 4116, Venda das Pedras, Itaboraí",lat:-22.7369,lng:-42.8360}],
+          "Itaboraí|Barcelos Atacadista":[{u:"Rio Várzea",a:"Av. 22 de Maio, 4908, Rio Várzea, Itaboraí"}],
+          "Itaboraí|Supermarket":[{u:"Centro",a:"Av. 22 de Maio, 5800, Centro, Itaboraí"}],
           "Nova Iguaçu|Assaí":[{u:"Centro",a:"Av. Marechal Floriano Peixoto, 1448, Centro, Nova Iguaçu",lat:-22.7615,lng:-43.4450}],
           "Nova Iguaçu|Atacadão":[{u:"Maria da Luz",a:"Rua Alan Kardec, 464, Maria da Luz, Nova Iguaçu",lat:-22.7588,lng:-43.4316},{u:"Comendador Soares",a:"Rod. Presidente Dutra, km 185, Comendador Soares, Nova Iguaçu",lat:-22.7374,lng:-43.4782}],
           "Nova Iguaçu|Guanabara":[{u:"Centro",a:"Av. Mal. Floriano Peixoto, 1552, Centro, Nova Iguaçu",lat:-22.7617,lng:-43.4460}],
@@ -4587,7 +4688,7 @@
             var units=UNITS[r.city+"|"+r.market]||[];
             r.unit=null; r.dist=null;
             units.forEach(function(u){
-              if (!userPos){ if(!r.unit) r.unit=u; return; }
+              if (!userPos || u.lat==null || u.lng==null){ if(!r.unit) r.unit=u; return; }
               var d=haversine(userPos.lat,userPos.lng,u.lat,u.lng);
               if (r.dist===null || d<r.dist){ r.dist=d; r.unit=u; }
             });
