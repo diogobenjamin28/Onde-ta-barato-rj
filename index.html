@@ -169,6 +169,7 @@
       .markets{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:22px}
       .mkt{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
       .mkt h4{margin:0 0 4px;font-size:1rem;font-weight:800}
+      .mkt h4 .badge.cityb{margin-left:6px;vertical-align:middle}
       .mkt p{margin:0;font-size:.84rem;color:var(--muted);line-height:1.45}
       .mkt .st{margin-top:8px}
       .mkt .encarte{margin-top:12px}
@@ -1444,7 +1445,7 @@
       .lista-float{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:auto;
         transform:none;margin:14px auto;width:fit-content;display:block}
       .lista-float[hidden]{display:none}
-      body.has-lista-float{padding-bottom:0}
+      body.has-lista-float{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
       @media (max-width:640px){
         .car-slide{min-height:12rem}
         .slide-preco .photo{width:84px;height:84px}
@@ -4057,6 +4058,10 @@
         revealInRow(nav, nav.querySelector('[aria-selected="true"]'));
       }
       function showTab(id){
+        if (id !== "promo"){
+          var si = document.getElementById("search-input");
+          if (si && si.value){ si.value = ""; if (typeof runSearch === "function") runSearch(); }
+        }
         currentTab = id;
         TABS.forEach(function(t){
           document.getElementById("sec-" + t.id).hidden = t.id !== id;
