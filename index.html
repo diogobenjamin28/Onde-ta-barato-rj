@@ -1756,7 +1756,7 @@
       <!-- A BOA DE HOJE -->
       <section id="sec-boa" role="tabpanel" hidden>
         <h2 class="sec">A Boa de Hoje</h2>
-        <p class="lead">Tudo que vence hoje, sábado 19/12. Amanhã o encarte muda.</p>
+        <p class="lead">Tudo que vence hoje, domingo 20/12. Amanhã o encarte muda.</p>
         <p style="margin:0 0 16px"><a class="btn wa" id="boa-share" href="#" target="_blank" rel="noopener">Mandar A Boa de Hoje no WhatsApp</a></p>
         <div class="grid" id="boa-grid"></div>
       </section>
@@ -2446,13 +2446,13 @@
       (function(){
         var seen = {}, dedup = [];
         PRODUCTS.forEach(function(p){
-          // Revisão 19/12: preço vencido em 18/12 sai da vitrine/busca/contagem;
-          // quem vence em 19/12 vira "Vence hoje" (A Boa de Hoje de sábado).
-          if (/18\/12/.test(p.valid || "")) return;
-          if (/Até 19\/12/.test(p.valid || "")){
+          // Revisão 20/12: preço vencido em 19/12 sai da vitrine/busca/contagem;
+          // quem vence em 20/12 vira "Vence hoje" (A Boa de Hoje de domingo).
+          if (/19\/12/.test(p.valid || "")) return;
+          if (/Até 20\/12/.test(p.valid || "")){
             p.today = true;
-            p.valid = p.valid.replace("Até 19/12", "Vence hoje, 19/12");
-          } else if (p.today && !/19\/12/.test(p.valid || "")) p.today = false;
+            p.valid = p.valid.replace("Até 20/12", "Vence hoje, 20/12");
+          } else if (p.today && !/20\/12/.test(p.valid || "")) p.today = false;
           if (p.id && seen[p.id]) return;
           if (p.id) seen[p.id] = 1;
           if (p.cat === "padaria"){
@@ -2463,14 +2463,14 @@
           dedup.push(p);
         });
         PRODUCTS = dedup;
-        // Mercado cujo encarte só tinha preço vencido em 18/12 volta a
+        // Mercado cujo encarte só tinha preço vencido em 19/12 volta a
         // "aguardando encarte" (contagem de cidades/pílula não infla).
         var comPreco = {};
         PRODUCTS.forEach(function(p){ comPreco[p.market + "|" + p.city] = 1; });
         MARKETS.forEach(function(m){
           if (m.status === "lido" && !comPreco[m.name + "|" + m.city]){
             m.status = "wait";
-            m.note = "Encarte anterior venceu em 18/12. Aguardando encarte novo.";
+            m.note = "Encarte anterior venceu em 19/12. Aguardando encarte novo.";
           }
         });
       })();
