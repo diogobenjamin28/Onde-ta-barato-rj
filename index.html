@@ -2653,7 +2653,7 @@
           trendHTML(p) +
           '<div class="valid">Validade: ' + p.valid + ' · enquanto durarem os estoques</div>' +
           '<details class="hist"><summary>Histórico de preço</summary>' +
-            '<div class="hrow"><span>Hoje, 19/12</span><strong>' + fmt(p.price) + ' ' + p.unit + '</strong></div>' +
+            '<div class="hrow"><span>Hoje, 20/12</span><strong>' + fmt(p.price) + ' ' + p.unit + '</strong></div>' +
             (PREV_PRICES[p.id]
               ? '<div class="hrow"><span>Último registro, ' + PREV_PRICES[p.id][1] + '</span><strong>' +
                 fmt(PREV_PRICES[p.id][0]) + ' ' + p.unit + '</strong></div>' +
@@ -3061,7 +3061,7 @@
             ? 'comprando cada item no lugar mais barato, em vez dos lugares mais caros.'
             : 'os itens comparados custam o mesmo nos mercados de hoje.') +
           ' Conta com ' + n + (n === 1 ? ' item comparado' : ' itens comparados') +
-          ', 1 unidade/kg de cada, preços válidos hoje (19/12) em ' + eco.city + '. ' +
+          ', 1 unidade/kg de cada, preços válidos hoje (20/12) em ' + eco.city + '. ' +
           'Mesmo tipo e tamanho — a marca pode mudar pra sair mais barato, confira na conta.</p>' +
           '<div class="econ-compare">' +
           '<div class="econ-chip">Nos lugares mais caros<strong>' + fmt(eco.expensive) + '</strong></div>' +
@@ -3339,6 +3339,7 @@
               : "");
           els.priceUnit.textContent = unitSuffix(currentAlert.unit);
           var suggestion = Math.max(0.01, Math.floor(currentAlert.cheapPrice * 0.9 * 100) / 100);
+          currentAlert.suggestion = suggestion;
           els.priceHint.textContent = "— ex.: " + fmt(suggestion).replace("R$ ", "");
           els.price.placeholder = fmt(suggestion).replace("R$ ", "");
           els.chips.innerHTML = [10, 20, 30].map(function(pct){
@@ -3347,7 +3348,7 @@
               '">−' + pct + '% · ' + fmt(v) + '</button>';
           }).join("");
         }
-        els.price.value = existing ? fmt(existing.target).replace("R$ ", "") : "";
+        els.price.value = existing ? fmt(existing.target).replace("R$ ", "") : (currentAlert.suggestion ? fmt(currentAlert.suggestion).replace("R$ ", "") : "");
         els.phone.value = existing ? existing.phone : lastPhone;
         els.sendTxt.textContent = existing ? "Atualizar e mandar no WhatsApp" : "Pedir alerta no WhatsApp";
         els.remove.hidden = !existing;
@@ -3718,7 +3719,7 @@
             '<span>maior ' + fmt(c.max) + '</span></div></div>' +
           '<div class="v-rank"><h4>Preços de hoje em ' + escHTML(g.city) + ', do menor pro maior</h4>' + rows + '</div>' +
           '<p class="v-note">Comparado com ' + c.count + (c.count === 1 ? ' preço' : ' preços') +
-            ' dos encartes válidos hoje, 19/12, mesmo produto/tamanho quando tem. ' +
+            ' dos encartes válidos hoje, 20/12, mesmo produto/tamanho quando tem. ' +
             'Barato: até 3% acima do menor. Caro: mais de 10% acima do menor e acima do preço do meio.</p>' +
           '<div class="v-actions">' +
             '<button class="btn alert-btn has-bell" type="button" data-v-alert-product="1">Me avisa quando baixar</button>' +
@@ -4437,7 +4438,7 @@
         }
         function start(){
           if (reduced || timer || hovering || document.hidden) return;
-          timer = setInterval(function(){ go(index + 1); }, 4500);
+          timer = setInterval(function(){ go(index + 1); }, 8000);
         }
         function stop(){ if (timer){ clearInterval(timer); timer = null; } }
         function pauseAndResume(){
