@@ -1756,7 +1756,7 @@
       <!-- A BOA DE HOJE -->
       <section id="sec-boa" role="tabpanel" hidden>
         <h2 class="sec">A Boa de Hoje</h2>
-        <p class="lead">Tudo que vence hoje, domingo 20/12. Amanhã o encarte muda.</p>
+        <p class="lead">Tudo que vence hoje, segunda 21/12. Amanhã o encarte muda.</p>
         <p style="margin:0 0 16px"><a class="btn wa" id="boa-share" href="#" target="_blank" rel="noopener">Mandar A Boa de Hoje no WhatsApp</a></p>
         <div class="grid" id="boa-grid"></div>
       </section>
@@ -4281,6 +4281,7 @@
         }
         document.getElementById("install-x").addEventListener("click", function(){
           document.getElementById("install-wrap").hidden = true;
+          if (help) help.hidden = true;
         });
         window.triggerInstall = function(origem){
           if (window.otbTrack) otbTrack('baixar_app', {origem: origem || 'barra'});
