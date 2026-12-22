@@ -932,7 +932,7 @@
         .partner-arrow{font-size:1.35rem}
         .citybar{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:5px}
         .city{height:2.875rem;min-height:2.875rem;border-radius:12px}
-        .city-name{font-size:.71rem}
+        .city-name{font-size:.68rem;letter-spacing:0}
         .city-n{font-size:.54rem}
         .tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
         .tab{height:3.5rem;min-height:3.5rem;border-radius:12px;padding:4px 2px;gap:2px}
@@ -3620,7 +3620,7 @@ Object.assign(PHOTOS,{"sg-atac-amaciante-concentrado-500ml-comfort": "p/amaciant
       }
       function renderVerdictCities(){
         var els = verdictEls();
-        var short = {"São Gonçalo":"S. Gonçalo", "Rio de Janeiro":"Rio", "Nova Iguaçu":"N. Iguaçu"};
+        var short = {"São Gonçalo":"S. Gonçalo", "Rio de Janeiro":"Rio", "Nova Iguaçu":"Nova Iguaçu"};
         els.cities.innerHTML = CITIES.filter(function(c){ return c !== "Todas"; }).map(function(c){
           return '<button class="v-city" type="button" data-v-city="' + escHTML(c) +
             '" aria-pressed="' + (c === verdictCity) + '">' + escHTML(short[c] || c) + '</button>';
@@ -4089,7 +4089,7 @@ Object.assign(PHOTOS,{"sg-atac-amaciante-concentrado-500ml-comfort": "p/amaciant
         var keepX = bar.scrollLeft;
         bar.innerHTML = '<span class="lbl">Cidade:</span>' + CITIES.map(function(c){
           var n = MARKETS.filter(function(m){ return m.status==="lido" && (c==="Todas" || m.city===c); }).length;
-          var short = {"São Gonçalo":"S. Gonçalo","Rio de Janeiro":"Rio","Nova Iguaçu":"N. Iguaçu"}[c] || c;
+          var short = {"São Gonçalo":"S. Gonçalo","Rio de Janeiro":"Rio","Nova Iguaçu":"Nova Iguaçu"}[c] || c;
           return '<button class="city" type="button" data-city="' + c + '" aria-pressed="' + (c===cityFilter) + '" aria-label="' + c + ': ' + n + ' mercados com preço hoje"><span class="city-name">' + short + '</span><span class="city-n">' + n + ' com preço hoje</span></button>';
         }).join("");
         bar.scrollLeft = keepX;
