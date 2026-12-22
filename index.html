@@ -4317,7 +4317,9 @@ Object.assign(PHOTOS,{"sg-atac-amaciante-concentrado-500ml-comfort": "p/amaciant
         var installFechado = false;
         try { installFechado = window.localStorage.getItem(INSTALL_X_KEY) === "1"; } catch (e) {}
         if (installFechado || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)){
-          document.getElementById("install-wrap").hidden = true; return;
+          document.getElementById("install-wrap").hidden = true;
+          // sem return: o botao Baixar do carrossel precisa continuar
+          // abrindo o passo a passo mesmo com a barra fechada no X
         }
         document.getElementById("install-x").addEventListener("click", function(){
           try { window.localStorage.setItem(INSTALL_X_KEY, "1"); } catch (e) {}
