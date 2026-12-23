@@ -2764,6 +2764,29 @@ Object.assign(PHOTOS,{"sg-atac-amaciante-concentrado-500ml-comfort": "p/amaciant
         g.items.forEach(function(it){ compareGroupOf[it.pid] = gi; });
       });
       var nameKeyIndex = null;
+      // Revisão 23/12 20h: encarte que ainda não começou ("Amanhã, só 24/12",
+      // "24 a 27/12", "26 a 28/12") ou já venceu não é preço de hoje — fica
+      // no card/busca com a validade escrita, mas fora do "menor preço hoje"
+      // do Tá caro e do mapa.
+      function validNotToday(p){
+        var v = (p && p.valid) || "";
+        if (/^amanh/i.test(v)) return true;
+        var now = new Date();
+        var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        function d(day, mon){
+          var y = now.getFullYear();
+          if (mon === 12 && now.getMonth() === 0) y -= 1;
+          if (mon === 1 && now.getMonth() === 11) y += 1;
+          return new Date(y, mon - 1, day);
+        }
+        var m = v.match(/^(\d{1,2})\/(\d{1,2})\s+a\s+/) ||
+                v.match(/^(\d{1,2})\s+a\s+\d{1,2}\/(\d{1,2})/) ||
+                v.match(/a partir de\s+(\d{1,2})\/(\d{1,2})/i);
+        if (m && d(parseInt(m[1], 10), parseInt(m[2], 10)) > today) return true;
+        var e = v.match(/^at[ée]\s+(\d{1,2})\/(\d{1,2})/i);
+        if (e && d(parseInt(e[1], 10), parseInt(e[2], 10)) < today) return true;
+        return false;
+      }
       function offersFor(p){
         if (!nameKeyIndex){
           nameKeyIndex = {};
@@ -3560,8 +3583,10 @@ Object.assign(PHOTOS,{"sg-atac-amaciante-concentrado-500ml-comfort": "p/amaciant
       function verdictGroups(city){
         var bySig = {}, groups = [];
         PRODUCTS.forEach(function(p){
-          if (p.city !== city) return;
-          var offers = offersFor(p).slice().sort(function(a, b){ return a.price - b.price; });
+          if (p.city !== city || validNotToday(p)) return;
+          var offers = offersFor(p).filter(function(q){ return !validNotToday(q); })
+            .sort(function(a, b){ return a.price - b.price; });
+          if (!offers.length) return;
           var sig = offers.map(function(q){ return q.id; }).sort().join(",");
           if (bySig[sig]) return;
           bySig[sig] = 1;
@@ -4860,6 +4885,7 @@ Object.assign(PHOTOS,{"sg-atac-amaciante-concentrado-500ml-comfort": "p/amaciant
           var seen={}, rows=[];
           PRODUCTS.forEach(function(p){
             if (city!=="Todas" && p.city!==city) return;
+            if (validNotToday(p)) return; // "preços hoje" do mapa: só validade de hoje
             var key=p.city+"|"+p.market;
             if (!seen[key]){ seen[key]={city:p.city, market:p.market, count:0, best:null}; rows.push(seen[key]); }
             var r=seen[key]; r.count++;
