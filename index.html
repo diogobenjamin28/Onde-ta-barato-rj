@@ -2507,7 +2507,10 @@ Object.assign(PHOTOS,{"sg-atac-amaciante-concentrado-500ml-comfort": "p/amaciant
           // vitrine (panetone/ave/Surf repetidos). Preço distinto continua.
           var nomeNorm = normTxt(p.name), marcaNorm = (p.brand && p.brand !== "—") ? normTxt(p.brand) : "";
           if (marcaNorm) nomeNorm = nomeNorm.replace(new RegExp("\\b" + marcaNorm.replace(/ /g,"\\s+") + "\\b","g")," ").replace(/\s+/g," ").trim();
-          var chave = [p.city,p.market,nomeNorm,marcaNorm,p.price,p.unit||""].join("|");
+          // Revisão 26/12 9h: marca dentro do nome ("Cerveja Pilsen Antarctica")
+          // e marca no campo ("Cerveja Pilsen" + Antarctica) são o mesmo item;
+          // chave por palavras ordenadas de nome+marca evita o duplicado na busca.
+          var chave = [p.city,p.market,(nomeNorm+" "+marcaNorm).split(" ").filter(Boolean).sort().join(" "),p.price,p.unit||""].join("|");
           var nota = (marcaNorm ? 2 : 0) + (PHOTOS[p.id] ? 2 : 0);
           if (byKey[chave] !== undefined){
             var idx = byKey[chave];
@@ -4016,7 +4019,9 @@ Object.assign(PHOTOS,{"sg-atac-amaciante-concentrado-500ml-comfort": "p/amaciant
         if (boa){
           var todays = cityProducts().filter(function(p){ return p.today; });
           var lines = todays.slice(0, 8).map(function(p){ return "• " + p.name + " (" + p.brand + ") — " + fmt(p.price) + " " + p.unit + " no " + p.market + " (" + p.city + ")"; });
-          boa.href = "https://wa.me/?text=" + encodeURIComponent("A Boa de Hoje no Onde Tá Barato RJ (24/12/2026):\n" + lines.join("\n"));
+          var hojeBoa = new Date();
+          var dataBoa = ("0" + hojeBoa.getDate()).slice(-2) + "/" + ("0" + (hojeBoa.getMonth() + 1)).slice(-2) + "/" + hojeBoa.getFullYear();
+          boa.href = "https://wa.me/?text=" + encodeURIComponent("A Boa de Hoje no Onde Tá Barato RJ (" + dataBoa + "):\n" + lines.join("\n"));
         }
       }
 
@@ -4307,7 +4312,12 @@ Object.assign(PHOTOS,{"sg-atac-amaciante-concentrado-500ml-comfort": "p/amaciant
             input.value.trim().replace(/"/g, "&quot;") + '">Me avisa quando aparecer “' +
             input.value.trim().replace(/</g, "&lt;") + '”</button></p>';
         }
-        renderGrid(document.getElementById("search-grid"), hits);
+        // Revisão 26/12 9h: busca ampla em "Todas" (ex.: cerveja) renderizava
+        // centenas de cards com foto e travava a aba; mostra os 120 mais baratos.
+        if (hits.length > 120){
+          document.getElementById("search-count").textContent += " Mostrando os 120 mais baratos — escolhe uma cidade pra ver o resto.";
+        }
+        renderGrid(document.getElementById("search-grid"), hits.slice(0, 120));
         // Evento da busca: só depois de parar de digitar, termo com 3+
         // letras, uma vez por termo+cidade (sem contar cada tecla).
         var termoBusca = input.value.trim(), cidadeBusca = cityFilter, totalBusca = hits.length;
@@ -4323,7 +4333,11 @@ Object.assign(PHOTOS,{"sg-atac-amaciante-concentrado-500ml-comfort": "p/amaciant
           }, 900);
         }
       }
-      document.getElementById("search-input").addEventListener("input", runSearch);
+      var buscaDebounce = null;
+      document.getElementById("search-input").addEventListener("input", function(){
+        if (buscaDebounce) clearTimeout(buscaDebounce);
+        buscaDebounce = setTimeout(runSearch, 250);
+      });
       document.getElementById("search-clear").addEventListener("click", function(){
         document.getElementById("search-input").value = "";
         runSearch();
