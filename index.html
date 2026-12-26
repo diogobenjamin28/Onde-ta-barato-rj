@@ -2494,7 +2494,9 @@ Object.assign(PHOTOS,{"sg-atac-amaciante-concentrado-500ml-comfort": "p/amaciant
       // Revisão 18/12: categoria certa e contagem estável (sem duplicar id).
       (function(){
         var seen = {}, dedup = [], byKey = {};
-        function normTxt(t){ return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/panettone/g,"panetone").replace(/[^a-z0-9]+/g," ").replace(/(\d) (?=\d)/g,"$1").replace(/(\d) (?=[a-z])/g,"$1").trim(); }
+        // Revisão 26/12 15h: separar número/letra ("269ml" = "269 ml") em vez de
+        // juntar ("7 1 L" virava "71l" e o Jack Daniel's duplicava no Guanabara).
+        function normTxt(t){ return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/panettone/g,"panetone").replace(/[^a-z0-9]+/g," ").replace(/(\d)([a-z])/g,"$1 $2").replace(/([a-z])(\d)/g,"$1 $2").replace(/\s+/g," ").trim(); }
         PRODUCTS.forEach(function(p){
           // Revisão 21/12: preço vencido em 20/12 sai da vitrine/busca/contagem;
           // quem vence em 21/12 vira "Vence hoje" (A Boa de Hoje de segunda).
