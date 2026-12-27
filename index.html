@@ -3810,16 +3810,16 @@ Object.assign(PHOTOS,{"sg-atac-amaciante-concentrado-500ml-comfort": "p/amaciant
               '</strong><span>no ' + escHTML(g.rep.market) + ' · ' + escHTML(g.city) + '</span></div>' +
             saveStat +
             '<div class="v-stat"><small>Sua posição</small><strong>' + c.rank + 'º de ' + c.total + '</strong><span>' +
-              (c.count === 1 ? 'só 1 mercado com preço hoje'
+              (c.count === 1 ? 'só 1 mercado com preço hoje, você entra na conta'
                 : 'mais barato que ' + c.pricier + ' de ' + c.count + ' preços de hoje') + '</span></div>' +
             '<div class="v-stat"><small>Preço do meio</small><strong>' + fmt(c.median) + unit +
               '</strong><span>preço central dos mercados hoje</span></div>' +
           '</div>' +
           '<div class="v-scale" aria-hidden="true"><div class="track">' +
             '<span class="mark" style="left:' + pct.toFixed(1) + '%"></span></div>' +
-            '<div class="ends"><span>menor ' + fmt(c.min) + '</span>' +
+            '<div class="ends"><span>menor hoje ' + fmt(c.min) + '</span>' +
             '<span class="you">você ' + fmt(shelf) + '</span>' +
-            '<span>maior ' + fmt(c.max) + '</span></div></div>' +
+            '<span>maior hoje ' + fmt(c.max) + '</span></div></div>' +
           '<div class="v-rank"><h4>Preços de hoje em ' + escHTML(g.city) + ', do menor pro maior</h4>' + rows + '</div>' +
           '<p class="v-note">Comparado com ' + c.count + (c.count === 1 ? ' preço' : ' preços') +
             ' dos encartes válidos hoje, 27/12, mesmo produto/tamanho quando tem. ' +
