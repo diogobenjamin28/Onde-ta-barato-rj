@@ -2491,6 +2491,14 @@ Object.assign(PHOTOS,{"sg-atac-amaciante-concentrado-500ml-comfort": "p/amaciant
       var cityFilter = "São Gonçalo";
       function inCity(p){ return cityFilter==="Todas" || p.city===cityFilter; }
       function cityProducts(){ return PRODUCTS.filter(inCity); }
+      // Revisão 26/12 20h: destaques de Promoções definidos antes da
+      // deduplicação, para o item curado não sumir da vitrine quando o
+      // mesmo produto aparece duplicado no encarte (cerveja/contrafilé
+      // sumiam e Promoções caía para 4 em São Gonçalo/Todas). Em "Todas"
+      // vão 2 destaques de cada cidade (12), não só SG+Nova Iguaçu.
+      var PROMO_IDS = {"São Gonçalo": ["sg-gb-coxa-com-sobrecoxa-de-frango-com-porcao-dorsal", "sg-sm-pernil-suino-com-osso-e-pele-congelado", "sg-gb-cerveja-pilsen-antarctica-269-ml", "sg-sbom-alcatra-bovina-com-maminha-peca-a-vacuo-pul", "sg-gb-contrafile-bovino-friboi", "sg-sbom-picanha-bovina-peca-a-vacuo-pul"], "Niterói": ["nt-gb-coxa-com-sobrecoxa-de-frango-com-porcao-dorsal", "nt-sm-pernil-suino-com-osso-e-pele-congelado", "nt-gb-cerveja-pilsen-antarctica-269-ml", "nt-mu-cerveja-original-lata-269ml-antarctica", "nt-pz-linguica-de-pernil-perdigao", "nt-gm-coxinha-da-asa-de-frango"], "Maricá": ["ma-atac-cerveja-lager-puro-malte-amstel-269-ml", "ma-sm-pernil-suino-com-osso-e-pele-congelado", "ma-pz-linguica-de-pernil-perdigao", "ma-re-pernil-suino-congelado", "ma-tub-panettone-frutas-ou-chocolate-400g-parati", "ma-atac-ovo-branco-grande-app"], "Rio de Janeiro": ["rj-gb-coxa-com-sobrecoxa-de-frango-com-porcao-dorsal", "rj-sm-pernil-suino-com-osso-e-pele-congelado", "rj-gb-cerveja-pilsen-antarctica-269-ml", "rj-mu-cerveja-original-lata-269ml-antarctica", "rj-atac-sobrecoxa-de-frango-assa-facil-perdigao-congelado-1-2-kg", "rj-cf-vodka-750-ml-absolut"], "Itaboraí": ["it-sm-pernil-suino-com-osso-e-pele-congelado", "it-barc-picanha-a-vacuo-pul", "it-atac-cerveja-lager-puro-malte-amstel-269-ml", "it-sm-peito-de-frango-com-osso-congelado", "it-barc-cerveja-long-neck-275ml-imperio-ultra", "it-atac-ice-melancia-syn-300-ml"], "Nova Iguaçu": ["ni-gb-coxa-com-sobrecoxa-de-frango-com-porcao-dorsal", "ni-sm-pernil-suino-com-osso-e-pele-congelado", "ni-gb-cerveja-pilsen-antarctica-269-ml", "ni-via-drumete-de-frango-pacote-lar", "ni-via-cerveja-pilsen-473ml-imperio", "ni-royal-linguica-de-chester-para-grelha-600g-perdigao"], "Todas": ["sg-gb-coxa-com-sobrecoxa-de-frango-com-porcao-dorsal", "sg-sm-pernil-suino-com-osso-e-pele-congelado", "nt-gb-coxa-com-sobrecoxa-de-frango-com-porcao-dorsal", "nt-sm-pernil-suino-com-osso-e-pele-congelado", "ma-atac-cerveja-lager-puro-malte-amstel-269-ml", "ma-sm-pernil-suino-com-osso-e-pele-congelado", "rj-gb-coxa-com-sobrecoxa-de-frango-com-porcao-dorsal", "rj-sm-pernil-suino-com-osso-e-pele-congelado", "it-sm-pernil-suino-com-osso-e-pele-congelado", "it-barc-picanha-a-vacuo-pul", "ni-gb-coxa-com-sobrecoxa-de-frango-com-porcao-dorsal", "ni-sm-pernil-suino-com-osso-e-pele-congelado"]};
+      var PROMO_ID_SET = {};
+      Object.keys(PROMO_IDS).forEach(function(c){ PROMO_IDS[c].forEach(function(id){ PROMO_ID_SET[id]=1; }); });
       // Revisão 18/12: categoria certa e contagem estável (sem duplicar id).
       (function(){
         var seen = {}, dedup = [], byKey = {};
@@ -2515,7 +2523,7 @@ Object.assign(PHOTOS,{"sg-atac-amaciante-concentrado-500ml-comfort": "p/amaciant
           // e marca no campo ("Cerveja Pilsen" + Antarctica) são o mesmo item;
           // chave por palavras ordenadas de nome+marca evita o duplicado na busca.
           var chave = [p.city,p.market,(nomeNorm+" "+marcaNorm).split(" ").filter(Boolean).sort().join(" "),p.price,p.unit||""].join("|");
-          var nota = (marcaNorm ? 2 : 0) + (PHOTOS[p.id] ? 2 : 0);
+          var nota = (marcaNorm ? 2 : 0) + (PHOTOS[p.id] ? 2 : 0) + (PROMO_ID_SET[p.id] ? 10 : 0);
           if (byKey[chave] !== undefined){
             var idx = byKey[chave];
             if (nota > dedup[idx]._nota){ p._nota = nota; dedup[idx] = p; }
@@ -2647,7 +2655,7 @@ Object.assign(PHOTOS,{"sg-atac-amaciante-concentrado-500ml-comfort": "p/amaciant
       }
 
       function promoList(){
-        var ids = {"São Gonçalo": ["sg-gb-coxa-com-sobrecoxa-de-frango-com-porcao-dorsal", "sg-sm-pernil-suino-com-osso-e-pele-congelado", "sg-gb-cerveja-pilsen-antarctica-269-ml", "sg-sbom-alcatra-bovina-com-maminha-peca-a-vacuo-pul", "sg-gb-contrafile-bovino-friboi", "sg-sbom-picanha-bovina-peca-a-vacuo-pul"], "Niterói": ["nt-gb-coxa-com-sobrecoxa-de-frango-com-porcao-dorsal", "nt-sm-pernil-suino-com-osso-e-pele-congelado", "nt-gb-cerveja-pilsen-antarctica-269-ml", "nt-mu-cerveja-original-lata-269ml-antarctica", "nt-pz-linguica-de-pernil-perdigao", "nt-gm-coxinha-da-asa-de-frango"], "Maricá": ["ma-atac-cerveja-lager-puro-malte-amstel-269-ml", "ma-sm-pernil-suino-com-osso-e-pele-congelado", "ma-pz-linguica-de-pernil-perdigao", "ma-re-pernil-suino-congelado", "ma-tub-panettone-frutas-ou-chocolate-400g-parati", "ma-atac-ovo-branco-grande-app"], "Rio de Janeiro": ["rj-gb-coxa-com-sobrecoxa-de-frango-com-porcao-dorsal", "rj-sm-pernil-suino-com-osso-e-pele-congelado", "rj-gb-cerveja-pilsen-antarctica-269-ml", "rj-mu-cerveja-original-lata-269ml-antarctica", "rj-atac-sobrecoxa-de-frango-assa-facil-perdigao-congelado-1-2-kg", "rj-cf-vodka-750-ml-absolut"], "Itaboraí": ["it-sm-pernil-suino-com-osso-e-pele-congelado", "it-barc-picanha-a-vacuo-pul", "it-atac-cerveja-lager-puro-malte-amstel-269-ml", "it-sm-peito-de-frango-com-osso-congelado", "it-barc-cerveja-long-neck-275ml-imperio-ultra", "it-atac-ice-melancia-syn-300-ml"], "Nova Iguaçu": ["ni-gb-coxa-com-sobrecoxa-de-frango-com-porcao-dorsal", "ni-sm-pernil-suino-com-osso-e-pele-congelado", "ni-gb-cerveja-pilsen-antarctica-269-ml", "ni-via-drumete-de-frango-pacote-lar", "ni-via-cerveja-pilsen-473ml-imperio", "ni-royal-linguica-de-chester-para-grelha-600g-perdigao"], "Todas": ["sg-gb-coxa-com-sobrecoxa-de-frango-com-porcao-dorsal", "sg-sm-pernil-suino-com-osso-e-pele-congelado", "sg-gb-cerveja-pilsen-antarctica-269-ml", "ni-gb-coxa-com-sobrecoxa-de-frango-com-porcao-dorsal", "ni-sm-pernil-suino-com-osso-e-pele-congelado", "ni-gb-cerveja-pilsen-antarctica-269-ml"]}[cityFilter] || [];
+        var ids = PROMO_IDS[cityFilter] || [];
         return ids.map(byId).filter(Boolean);
       }
       // ---------- Histórico de preço: último preço registrado ----------
